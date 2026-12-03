@@ -1,4 +1,5 @@
 function createDemoAdminApi(initialSnapshot) {
+  const regionalSpecs = ['GCC', 'Chinese', 'American', 'Canadian', 'European', 'Japanese', 'Korean', 'Other'];
   const snapshot = structuredClone(initialSnapshot);
   snapshot.staticSite = {
     defaultWallpaperImage: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2200&q=90',
@@ -60,6 +61,9 @@ function createDemoAdminApi(initialSnapshot) {
         if (fields.color !== undefined) {
           if (typeof fields.color !== 'string' || fields.color.trim().length > 40) throw new Error('Couleur invalide (40 caractères maximum).');
           fields.color = fields.color.trim();
+        }
+        if (fields.carOrigin !== undefined) {
+          if (typeof fields.carOrigin !== 'string' || (fields.carOrigin !== '' && !regionalSpecs.includes(fields.carOrigin))) throw new Error('Spécification régionale invalide.');
         }
         const files = body.getAll('photos').filter(file => file.size > 0);
         const images = files.length ? files.map(file => {

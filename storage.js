@@ -10,11 +10,12 @@ const DOCUMENT_DEFAULTS = {
   'analytics.json': {},
   'reservations.json': [],
   'appointments.json': [],
-  'export-requests.json': []
+  'export-requests.json': [],
+  'admin-auth.json': {}
 };
 const DOCUMENT_NAMES = Object.keys(DOCUMENT_DEFAULTS);
 // Documents added after the first database seed: created on first write, read as their default until then.
-const OPTIONAL_DOCUMENTS = new Set(['export-requests.json']);
+const OPTIONAL_DOCUMENTS = new Set(['export-requests.json', 'admin-auth.json']);
 const IMAGE_NAME_RE = /^[a-f0-9]{24}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 

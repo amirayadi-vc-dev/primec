@@ -37,7 +37,7 @@
     td img{width:84px;height:56px;object-fit:cover;border-radius:4px}
     .pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#fde8e9;color:var(--green)}.pill.reserved{background:#fff3d6;color:#8a5a00}.pill.sold,.pill.pending{background:#eee;color:#555}
     .switch{display:flex;align-items:center;gap:10px;font-weight:600}.switch input{width:auto}
-    #login{flex-shrink:0;width:calc(100% - 32px);max-width:380px;margin:80px auto}.hidden{display:none!important}
+    #login,#reset-form{flex-shrink:0;width:calc(100% - 32px);max-width:380px;margin:80px auto}.hidden{display:none!important}
     .previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.previews img{width:90px;height:60px;object-fit:cover;border-radius:4px}
     .dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.dashboard-head h2{margin:0}
     .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:16px;border:1px solid var(--line);border-radius:4px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font:800 28px Manrope,sans-serif;margin-top:8px}.stat small{color:var(--muted);font-size:11px}
@@ -111,6 +111,12 @@
     .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:start}.editor-fields{min-width:0}
     .form-block{min-width:0;margin:0 0 22px;padding:18px;border:1px solid var(--line);border-radius:6px}.form-block legend{padding:0 8px;font:800 14px Manrope,sans-serif}.step-number{display:inline-grid;place-items:center;width:25px;height:25px;margin-inline-end:7px;border-radius:50%;background:#fde8e9;color:var(--green);font-size:12px}
     .form-block .help{margin-bottom:0}.field-hint{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:5px}
+    .color-picker{position:relative}.color-input-wrap{position:relative}.color-input-wrap input{padding-left:12px;padding-right:40px}.color-input-wrap.has-color input{padding-left:38px}
+    html[dir="rtl"] .color-input-wrap input{padding-left:40px;padding-right:12px}html[dir="rtl"] .color-input-wrap.has-color input{padding-right:38px}
+    .color-swatch{display:inline-block;flex:0 0 16px;width:16px;height:16px;border:1px solid #0003;border-radius:50%}.color-swatch[hidden]{display:none}.color-input-wrap>.color-swatch{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+    .color-toggle{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:transparent;color:var(--muted);font-size:18px}.color-toggle:focus-visible{outline:2px solid var(--green)}
+    .color-menu{position:absolute;z-index:5;inset-inline:0;top:calc(100% + 4px);border:1px solid var(--line);border-radius:6px;background:white;box-shadow:0 10px 24px #0002;overflow:hidden}.color-menu[hidden],.color-option[hidden],.color-no-match[hidden]{display:none}
+    .color-options{max-height:230px;overflow-y:auto;overscroll-behavior:contain}.color-option{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}.color-option:hover,.color-option.active{background:var(--paper)}.color-no-match{margin:0;padding:12px;color:var(--muted);font-size:12px;line-height:1.5}.color-value{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
     .vehicle-preview{position:sticky;top:0;padding:16px;border:1px solid var(--line);border-radius:6px;background:#f5f5f6}.vehicle-preview h3{margin:0 0 12px;font-size:13px}.vehicle-preview-media{aspect-ratio:4/3;display:grid;place-items:center;margin-bottom:12px;background:#ebebed;border-radius:4px;overflow:hidden;color:var(--muted)}.vehicle-preview-media img{width:100%;height:100%;object-fit:cover}.vehicle-preview strong{display:block;font:800 17px Manrope,sans-serif;overflow-wrap:anywhere}.vehicle-preview p{margin:6px 0;color:var(--muted);font-size:12px}.vehicle-preview .preview-price{color:var(--green);font-weight:800;font-size:20px}.vehicle-preview .pill{margin-top:8px}
     .photo-dropzone{position:relative;display:grid;place-items:center;gap:7px;padding:24px 16px;margin:0;border:2px dashed var(--line);border-radius:6px;background:#f5f5f6;text-align:center;cursor:pointer}.photo-dropzone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.photo-dropzone:focus-within,.photo-dropzone.drag-over{border-color:var(--green);background:#fde8e9}.photo-dropzone span{color:var(--muted);font-size:12px}.photo-dropzone b{color:var(--green);font-size:13px}
     .photo-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.photo-heading p{margin:0}.photo-count{white-space:nowrap;color:var(--muted);font-size:12px}.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}.photo-tile{min-width:0;margin:0;padding:6px;border:1px solid var(--line);border-radius:5px;background:white}.photo-tile img{display:block;width:100%;height:95px;object-fit:cover;border-radius:3px}.photo-tile figcaption{display:grid;gap:5px;margin-top:6px}.photo-tile button{padding:6px;font-size:10px}.photo-tile .photo-label{font-size:10px;color:var(--muted);text-align:center}.photo-tile .pill{border-radius:3px;text-align:center;font-size:10px}
@@ -133,6 +139,9 @@
         .site-settings .form-block{scroll-margin-top:16px}.site-settings .form-block .help{margin:0 0 14px}.site-settings .field{margin-bottom:14px}.site-settings .field:last-child{margin-bottom:0}
         .site-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.site-jump button{padding:7px 12px;font-size:12px;border-radius:999px}
         .counter.over{color:#b42318;font-weight:700}
+        .car-filters{display:grid;grid-template-columns:minmax(200px,2fr) repeat(6,minmax(0,1fr));gap:8px;margin:0 0 8px}.car-filters input,.car-filters select{min-width:0;font-size:13px}.car-count{margin:0 0 10px;color:var(--muted);font-size:12px}
+        @media(max-width:1100px){.car-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.car-filters input{grid-column:1/-1}}
+        @media(max-width:600px){.car-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
         .site-settings .wallpaper-settings{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start;margin:0}.site-settings .wallpaper-preview{width:100%;margin:0}.wallpaper-controls{display:grid;gap:8px}.wallpaper-controls>label:first-child{margin:0}.wallpaper-controls .help,.wallpaper-controls .msg{margin:0}.wallpaper-controls button{justify-self:start;margin:0}.wallpaper-drop{padding:16px 12px}
         .contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
         .rate-wrap{overflow-x:auto}.rate-table{width:100%;border-collapse:collapse;font-size:13px}.rate-table th,.rate-table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}.rate-table thead th{font-size:12px;text-transform:uppercase;letter-spacing:.04em}.rate-table th small{display:block;margin-top:2px;color:var(--muted);font-weight:400;font-size:11px;text-transform:none;letter-spacing:0}.rate-table tbody th{font-weight:700;width:38%}.rate-table tbody tr:last-child>*{border-bottom:0}.rate-na{color:var(--muted);font-size:12px;font-style:italic}.rate-cell-label{display:none}
@@ -214,7 +223,29 @@
     return null;
   }
 
-  const links = { normalizeProfile, profileUrl, parseSocialUrl };
+  // Embedded live player (Restream, YouTube Live…): accepts a player URL or a pasted <iframe> code.
+  function parseLivePlayer(raw) {
+    let value = String(raw ?? '').trim();
+    if (!value) return '';
+    if (value.length > 2000) return null;
+    const iframe = value.match(/<iframe\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
+    if (iframe) value = iframe[1].replace(/&amp;/g, '&');
+    else if (/[<>"']/.test(value)) return null;
+    const url = secureUrl(value);
+    if (!url) return null;
+    url.hash = '';
+    const host = url.hostname.replace(/^(www\.|m\.)/, '');
+    const youtubeId = host === 'youtu.be' ? url.pathname.slice(1)
+      : host === 'youtube.com' ? (url.pathname === '/watch' ? url.searchParams.get('v') : (url.pathname.match(/^\/(?:live|embed)\/([\w-]+)/) || [])[1]) : null;
+    if (youtubeId !== null && youtubeId !== undefined) {
+      if (!/^[\w-]{6,20}$/.test(youtubeId)) return null;
+      return `https://www.youtube.com/embed/${youtubeId}?autoplay=1`;
+    }
+    if (host === 'youtube.com') return null;
+    return url.href;
+  }
+
+  const links = { normalizeProfile, profileUrl, parseSocialUrl, parseLivePlayer };
   if (typeof module !== 'undefined' && module.exports) module.exports = links;
   else window.SocialLinks = links;
 }());
@@ -275,7 +306,20 @@
     'Tous les budgets': ['Any budget', 'كل الميزانيات'],
     'Provenance': ['Origin', 'المصدر'],
     'Toutes les origines': ['All origins', 'كل المصادر'],
+    'Localisation': ['Location', 'الموقع'],
+    'Toutes les localisations': ['All locations', 'كل المواقع'],
+    'Regional specs :': ['Regional specs :', 'المواصفات الإقليمية'],
+    'Select regional specs': ['Select regional specs', 'اختر المواصفات الإقليمية'],
+    'GCC': ['GCC', 'مواصفات خليجية'],
+    'Chinese': ['Chinese', 'صينية'],
+    'American': ['American', 'أمريكية'],
+    'Canadian': ['Canadian', 'كندية'],
+    'European': ['European', 'أوروبية'],
+    'Japanese': ['Japanese', 'يابانية'],
+    'Korean': ['Korean', 'كورية'],
+    'Other': ['Other', 'أخرى'],
     'France': ['France', 'فرنسا'],
+    'Corée': ['Korea', 'كوريا'],
     'Dubaï': ['United Arab Emirates', 'الإمارات العربية المتحدة'],
     'Tunis': ['Tunis', 'تونس'],
     'Rechercher': ['Search', 'بحث'],
@@ -311,6 +355,8 @@
     'Ouvrir la publication ↗': ['Open post ↗', 'فتح المنشور ↗'],
     'Rejoignez-nous pour découvrir nos véhicules en direct.': ['Join us to discover our vehicles live.', 'انضموا إلينا لاكتشاف سياراتنا مباشرة.'],
     'Regarder le live': ['Watch the live', 'شاهد البث المباشر'],
+    'Regarder sur Instagram': ['Watch on Instagram', 'شاهد على إنستغرام'],
+    'Regarder sur TikTok': ['Watch on TikTok', 'شاهد على تيك توك'],
     // Vehicle cards
     'Neuf': ['New', 'جديدة'],
     'Occasion': ['Used', 'مستعملة'],
@@ -423,6 +469,7 @@
     'Dossier documenté': ['Documented file', 'ملف موثّق'],
     'Transport organisé': ['Shipping arranged', 'نقل منظّم'],
     'Véhicule situé en France': ['Vehicle located in France', 'السيارة موجودة في فرنسا'],
+    'Véhicule situé en Corée': ['Vehicle located in Korea', 'السيارة موجودة في كوريا'],
     'Véhicule situé à Dubaï': ['Vehicle located in the United Arab Emirates', 'السيارة موجودة في الإمارات العربية المتحدة'],
     "Prix indicatif du véhicule, hors transport, taxes et formalités d'importation.": ['Indicative vehicle price, excluding shipping, taxes and import formalities.', 'سعر تقديري للسيارة، دون النقل والضرائب وإجراءات الاستيراد.'],
     'État': ['Condition', 'الحالة'],
@@ -524,6 +571,74 @@
     'Stripe n’est pas configuré.': ['Stripe is not configured.', 'Stripe غير مُفعّل.'],
     'Mamo Pay n’est pas configuré.': ['Mamo Pay is not configured.', 'Mamo Pay غير مُفعّل.']
   };
+
+  const VEHICLE_COLORS = {
+    'Blanc': ['White', 'أبيض', '#ffffff'],
+    'Blanc nacré': ['Pearl white', 'أبيض لؤلؤي', '#f4f1e8'],
+    'Blanc cassé': ['Off-white', 'أبيض مائل للصفرة', '#e9e3d2'],
+    'Noir': ['Black', 'أسود', '#171719'],
+    'Noir métallisé': ['Metallic black', 'أسود معدني', '#383b40'],
+    'Gris': ['Grey', 'رمادي', '#888c90', 'Gray'],
+    'Gris clair': ['Light grey', 'رمادي فاتح', '#c4c6c8', 'Light gray'],
+    'Gris foncé': ['Dark grey', 'رمادي داكن', '#51565b', 'Dark gray'],
+    'Gris métallisé': ['Metallic grey', 'رمادي معدني', '#9da2a8', 'Metallic gray'],
+    'Gris anthracite': ['Anthracite grey', 'رمادي فحمي', '#383d42', 'Anthracite gray', 'Charcoal'],
+    'Gris ardoise': ['Slate grey', 'رمادي أردوازي', '#69737b', 'Slate gray'],
+    'Gris platine': ['Platinum grey', 'رمادي بلاتيني', '#afb3b6', 'Platinum gray'],
+    'Argenté': ['Silver', 'فضي', '#c0c5cb', 'Argent'],
+    'Bleu': ['Blue', 'أزرق', '#285caa'],
+    'Bleu clair': ['Light blue', 'أزرق فاتح', '#87b9dc'],
+    'Bleu ciel': ['Sky blue', 'أزرق سماوي', '#8cc9e7'],
+    'Bleu foncé': ['Dark blue', 'أزرق داكن', '#203d72'],
+    'Bleu marine': ['Navy blue', 'أزرق كحلي', '#17345e'],
+    'Bleu nuit': ['Midnight blue', 'أزرق ليلي', '#192c4b'],
+    'Bleu électrique': ['Electric blue', 'أزرق كهربائي', '#1676d2'],
+    'Bleu pétrole': ['Petrol blue', 'أزرق بترولي', '#1c5f6b'],
+    'Bleu métallisé': ['Metallic blue', 'أزرق معدني', '#386e9f'],
+    'Rouge': ['Red', 'أحمر', '#c91e2b'],
+    'Rouge foncé': ['Dark red', 'أحمر داكن', '#8b2028'],
+    'Rouge brique': ['Brick red', 'أحمر قرميدي', '#aa4d3b'],
+    'Rouge métallisé': ['Metallic red', 'أحمر معدني', '#a42a36'],
+    'Bordeaux': ['Burgundy', 'عنابي', '#721e35', 'Maroon'],
+    'Vert': ['Green', 'أخضر', '#35804b'],
+    'Vert clair': ['Light green', 'أخضر فاتح', '#85b779'],
+    'Vert foncé': ['Dark green', 'أخضر داكن', '#205b3b'],
+    'Vert forêt': ['Forest green', 'أخضر غابي', '#285f43'],
+    'Vert menthe': ['Mint green', 'أخضر نعناعي', '#83c4a0'],
+    'Vert olive': ['Olive green', 'أخضر زيتوني', '#737e45'],
+    'Vert métallisé': ['Metallic green', 'أخضر معدني', '#467764'],
+    'Kaki': ['Khaki', 'كاكي', '#77765a'],
+    'Jaune': ['Yellow', 'أصفر', '#e9c72f'],
+    'Jaune citron': ['Lemon yellow', 'أصفر ليموني', '#f1df48'],
+    'Orange': ['Orange', 'برتقالي', '#ed8127'],
+    'Marron': ['Brown', 'بني', '#79513b', 'Brun'],
+    'Marron clair': ['Light brown', 'بني فاتح', '#a77859'],
+    'Marron foncé': ['Dark brown', 'بني داكن', '#503929'],
+    'Chocolat': ['Chocolate', 'بني شوكولاتة', '#614338'],
+    'Caramel': ['Caramel', 'كراميل', '#b78051'],
+    'Beige': ['Beige', 'بيج', '#c8b79c'],
+    'Sable': ['Sand', 'رملي', '#d5c09b'],
+    'Champagne': ['Champagne', 'شامبانيا', '#dfc5a1'],
+    'Crème': ['Cream', 'كريمي', '#f2e6c6'],
+    'Ivoire': ['Ivory', 'عاجي', '#eee6d4'],
+    'Or': ['Gold', 'ذهبي', '#c69f40'],
+    'Or rose': ['Rose gold', 'ذهب وردي', '#c99789'],
+    'Bronze': ['Bronze', 'برونزي', '#a87948'],
+    'Cuivre': ['Copper', 'نحاسي', '#b86d45'],
+    'Rose': ['Pink', 'وردي', '#db8eac'],
+    'Rose clair': ['Light pink', 'وردي فاتح', '#ecc1ce'],
+    'Fuchsia': ['Fuchsia', 'فوشيا', '#c6378b'],
+    'Violet': ['Purple', 'بنفسجي', '#805398'],
+    'Lilas': ['Lilac', 'أرجواني فاتح', '#c6aed3'],
+    'Lavande': ['Lavender', 'خزامي', '#ad9ac5'],
+    'Prune': ['Plum', 'برقوقي', '#633d63'],
+    'Aubergine': ['Aubergine', 'باذنجاني', '#614163'],
+    'Indigo': ['Indigo', 'نيلي', '#4d548c'],
+    'Turquoise': ['Turquoise', 'فيروزي', '#40a9a4'],
+    'Cyan': ['Cyan', 'سماوي', '#38b8c5'],
+    'Multicolore': ['Multicolour', 'متعدد الألوان', 'linear-gradient(135deg,#d73535,#efc83e,#3ca76b,#317bd0)', 'Multicolor']
+  };
+  Object.assign(DICT, Object.fromEntries(Object.entries(VEHICLE_COLORS).map(([french, [english, arabic]]) => [french, [english, arabic]])));
 
   const NUM = '([\\d\\s.,]+)';
   const isolateNumber = value => `\u2066${value}\u2069`;
@@ -663,6 +778,20 @@
     'Fermer': ['Close', 'إغلاق'],
     'Rendez-vous ajouté.': ['Appointment added.', 'تمت إضافة الموعد.'],
     'Mot de passe incorrect.': ['Incorrect password.', 'كلمة المرور غير صحيحة.'],
+    'Rester connecté (1 semaine)': ['Keep me signed in (1 week)', 'البقاء متصلاً (أسبوع واحد)'],
+    'Mot de passe oublié ?': ['Forgot password?', 'هل نسيت كلمة المرور؟'],
+    'Nouveau mot de passe': ['New password', 'كلمة مرور جديدة'],
+    'Nouveau mot de passe (12 caractères minimum)': ['New password (at least 12 characters)', 'كلمة مرور جديدة (12 حرفًا على الأقل)'],
+    'Confirmer le mot de passe': ['Confirm password', 'تأكيد كلمة المرور'],
+    'Enregistrer le mot de passe': ['Save password', 'حفظ كلمة المرور'],
+    'E-mail de réinitialisation envoyé. Le lien est valable 30 minutes.': ['Reset e-mail sent. The link is valid for 30 minutes.', 'تم إرسال رسالة إعادة التعيين. الرابط صالح لمدة 30 دقيقة.'],
+    'Les deux mots de passe ne correspondent pas.': ['The two passwords do not match.', 'كلمتا المرور غير متطابقتين.'],
+    'Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.': ['Password changed. Sign in with the new password.', 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.'],
+    'Réinitialisation par e-mail non configurée sur le serveur.': ['E-mail password reset is not configured on the server.', 'إعادة التعيين عبر البريد الإلكتروني غير مهيأة على الخادم.'],
+    'Un e-mail vient d’être envoyé. Réessayez dans une minute.': ['An e-mail was just sent. Try again in a minute.', 'تم إرسال رسالة للتو. أعد المحاولة بعد دقيقة.'],
+    'Envoi de l’e-mail impossible. Réessayez plus tard.': ['Could not send the e-mail. Try again later.', 'تعذّر إرسال البريد الإلكتروني. أعد المحاولة لاحقًا.'],
+    'Le mot de passe doit contenir entre 12 et 200 caractères.': ['The password must be between 12 and 200 characters.', 'يجب أن تحتوي كلمة المرور على 12 إلى 200 حرف.'],
+    'Lien de réinitialisation invalide ou expiré.': ['Invalid or expired reset link.', 'رابط إعادة التعيين غير صالح أو منتهي الصلاحية.'],
     'Session expirée.': ['Session expired.', 'انتهت الجلسة.'],
     'Non autorisé': ['Unauthorized', 'غير مصرح'],
     'ADMIN_PASSWORD non configuré sur le serveur.': ['ADMIN_PASSWORD is not configured on the server.', 'لم يتم ضبط ADMIN_PASSWORD على الخادم.'],
@@ -703,9 +832,16 @@
     'Année *': ['Year *', 'السنة *'],
     'Kilométrage': ['Mileage', 'المسافة المقطوعة'],
     'Puissance': ['Power', 'القوة'],
+    'Ex. Noir métallisé': ['e.g. Metallic black', 'مثال: أسود معدني'],
+    'Choisissez une couleur ou saisissez une teinte personnalisée.': ['Choose a colour or enter a custom shade.', 'اختر لونًا أو أدخل درجة لون مخصصة.'],
+    'Afficher les couleurs': ['Show colours', 'عرض الألوان'],
+    'Masquer les couleurs': ['Hide colours', 'إخفاء الألوان'],
+    'Suggestions de couleurs': ['Colour suggestions', 'اقتراحات الألوان'],
+    'Aucune suggestion. Vous pouvez saisir une teinte personnalisée.': ['No suggestions. You can enter a custom shade.', 'لا توجد اقتراحات. يمكنك إدخال درجة لون مخصصة.'],
+    'Couleur invalide (40 caractères maximum).': ['Invalid colour (40 characters maximum).', 'اللون غير صالح (40 حرفًا كحد أقصى).'],
     'Prix (TND) *': ['Price (TND) *', 'السعر (د.ت) *'],
     'Statut': ['Status', 'الحالة'],
-    'Photos (JPG, PNG, WebP — 8 Mo max, 10 max)': ['Photos (JPG, PNG, WebP — 8 MB max, up to 10)', 'الصور (JPG أو PNG أو WebP، حتى 8 ميغابايت، بحد أقصى 10)'],
+    'Photos (JPG, PNG, WebP — 8 Mo max, 25 max)': ['Photos (JPG, PNG, WebP — 8 MB max, up to 25)', 'الصور (JPG أو PNG أو WebP، حتى 8 ميغابايت، بحد أقصى 25)'],
     'La première photo sert de photo principale.': ['The first photo is the main photo.', 'الصورة الأولى هي الصورة الرئيسية.'],
     'Véhicules en ligne': ['Listed vehicles', 'السيارات المعروضة'],
     'Voir tous': ['View all', 'عرض الكل'],
@@ -717,6 +853,36 @@
     'Vendu': ['Sold', 'مباعة'],
     'Aucun véhicule au catalogue.': ['No vehicles in the catalogue.', 'لا توجد سيارات في الكتالوج.'],
     'Aucun véhicule pour cette marque.': ['No vehicles for this brand.', 'لا توجد سيارات لهذه العلامة.'],
+    'Filtrer les véhicules': ['Filter vehicles', 'تصفية السيارات'],
+    'Rechercher : nom, marque, finition, année…': ['Search: name, brand, trim, year…', 'ابحث: الاسم، العلامة، الفئة، السنة…'],
+    'Rechercher un véhicule': ['Search a vehicle', 'ابحث عن سيارة'],
+    'Tous les statuts': ['All statuses', 'كل الحالات'],
+    'Toutes les provenances': ['All origins', 'كل المصادر'],
+    'Regional specs :': ['Regional specs :', 'المواصفات الإقليمية'],
+    'Select regional specs': ['Select regional specs', 'اختر المواصفات الإقليمية'],
+    'GCC': ['GCC', 'مواصفات خليجية'],
+    'Chinese': ['Chinese', 'صينية'],
+    'American': ['American', 'أمريكية'],
+    'Canadian': ['Canadian', 'كندية'],
+    'European': ['European', 'أوروبية'],
+    'Japanese': ['Japanese', 'يابانية'],
+    'Korean': ['Korean', 'كورية'],
+    'Other': ['Other', 'أخرى'],
+    'Spécification régionale invalide.': ['Invalid regional specification.', 'المواصفات الإقليمية غير صالحة.'],
+    'Localisation': ['Location', 'الموقع'],
+    'Localisation du véhicule': ['Vehicle location', 'موقع السيارة'],
+    'Localisation invalide.': ['Invalid location.', 'الموقع غير صالح.'],
+    'Toutes les localisations': ['All locations', 'كل المواقع'],
+    'Toutes les motorisations': ['All engines', 'كل أنواع المحركات'],
+    'Trier': ['Sort', 'ترتيب'],
+    'Ordre d’ajout': ['Date added', 'ترتيب الإضافة'],
+    'Prix croissant': ['Price: low to high', 'السعر: من الأقل إلى الأعلى'],
+    'Prix décroissant': ['Price: high to low', 'السعر: من الأعلى إلى الأقل'],
+    'Année (récent)': ['Year (newest)', 'السنة (الأحدث)'],
+    'Nom (A → Z)': ['Name (A → Z)', 'الاسم (أ → ي)'],
+    'Aucun véhicule ne correspond à votre recherche.': ['No vehicles match your search.', 'لا توجد سيارات مطابقة لبحثك.'],
+    'Aucun véhicule enregistré pour le moment.': ['No vehicles saved yet.', 'لا توجد سيارات مسجلة حاليًا.'],
+    'Réinitialiser les filtres': ['Reset filters', 'إعادة ضبط الفلاتر'],
     'Facebook partage le lien de l’annonce. Instagram ouvre le partage natif avec la photo si le téléphone le permet; sinon la légende est copiée et Instagram s’ouvre pour terminer la publication. La publication automatique nécessite une configuration Meta Business.': ['Facebook shares the listing link. Instagram uses native photo sharing when available; otherwise the caption is copied. Automatic publishing requires Meta Business setup.', 'يشارك فيسبوك رابط الإعلان. يستخدم إنستغرام مشاركة الصور عند توفرها، وإلا يُنسخ النص. يتطلب النشر التلقائي إعداد Meta Business.'],
     'Véhicule *': ['Vehicle *', 'السيارة *'],
     'Date et heure *': ['Date and time *', 'التاريخ والوقت *'],
@@ -740,9 +906,6 @@
     'directement sur le site': ['directly on the website', 'مباشرة على الموقع'],
     ', diffusez-le aussi sur Facebook (Meta Business Suite / Live Producer permet de lancer le live sur Instagram et Facebook en même temps) et collez ici le lien de la vidéo Facebook.': [', also broadcast on Facebook and paste the Facebook video link here.', '، ابثه أيضاً على فيسبوك وألصق رابط الفيديو هنا.'],
     'Réservations (acomptes)': ['Reservations (deposits)', 'الحجوزات (العربون)'],
-    'Afficher les données démo': ['Show demo data', 'عرض البيانات التجريبية'],
-    'Masquer les données démo': ['Hide demo data', 'إخفاء البيانات التجريبية'],
-    'Les réservations démo sont fictives et ne sont jamais enregistrées.': ['Demo reservations are fictitious and are never saved.', 'الحجوزات التجريبية وهمية ولا يتم حفظها.'],
     'Montant': ['Amount', 'المبلغ'],
     'Paiement': ['Payment', 'الدفع'],
     'Aucune réservation pour le moment.': ['No reservations yet.', 'لا توجد حجوزات حالياً.'],
@@ -879,7 +1042,7 @@
     'Distance parcourue en kilomètres.': ['Distance travelled in kilometres.', 'المسافة المقطوعة بالكيلومترات.'],
     'Choisissez la disponibilité affichée au catalogue.': ['Choose the availability shown in the catalogue.', 'اختر حالة التوفر المعروضة في الكتالوج.'],
     'Choisir ou déposer des photos': ['Choose or drop photos', 'اختر الصور أو اسحبها هنا'],
-    'JPG, PNG ou WebP · 8 Mo par photo · 10 photos maximum': ['JPG, PNG or WebP · 8 MB per photo · up to 10 photos', 'JPG أو PNG أو WebP · 8 ميغابايت للصورة · 10 صور كحد أقصى'],
+    'JPG, PNG ou WebP · 8 Mo par photo · 25 photos maximum': ['JPG, PNG or WebP · 8 MB per photo · up to 25 photos', 'JPG أو PNG أو WebP · 8 ميغابايت للصورة · 25 صورة كحد أقصى'],
     'Annuler la sélection de photos': ['Cancel photo selection', 'إلغاء اختيار الصور'],
     'Aperçu de l’annonce': ['Listing preview', 'معاينة الإعلان'],
     'Ajoutez vos photos': ['Add your photos', 'أضف صورك'],
@@ -893,7 +1056,7 @@
     'Photo secondaire': ['Additional photo', 'صورة إضافية'],
     'Définir comme principale': ['Set as cover', 'تعيين كصورة رئيسية'],
     'Supprimer la photo': ['Remove photo', 'حذف الصورة'],
-    'Vous pouvez ajouter 10 photos maximum.': ['You can add up to 10 photos.', 'يمكنك إضافة 10 صور كحد أقصى.'],
+    'Vous pouvez ajouter 25 photos maximum.': ['You can add up to 25 photos.', 'يمكنك إضافة 25 صورة كحد أقصى.'],
     'Choisissez des images JPG, PNG ou WebP.': ['Choose JPG, PNG or WebP images.', 'اختر صور JPG أو PNG أو WebP.'],
     'Chaque photo doit peser au maximum 8 Mo.': ['Each photo must be 8 MB or smaller.', 'يجب ألا يتجاوز حجم كل صورة 8 ميغابايت.'],
     'Ajoutez au moins une photo.': ['Add at least one photo.', 'أضف صورة واحدة على الأقل.'],
@@ -912,7 +1075,10 @@
     'Diffusion en direct': ['Live streaming', 'البث المباشر'],
     'Annoncer un live en cours': ['Announce an active live stream', 'الإعلان عن بث مباشر جارٍ'],
     'Activez avant ou pendant votre diffusion (par exemple 50 min avant le début) : l’emplacement du live apparaît alors sur le site. Désactivez à la fin du live pour le masquer.': ['Enable before or during your broadcast (for example 50 minutes before it starts): the live slot then appears on the site. Switch off when the live ends to hide it.', 'فعّل هذا الخيار قبل البث أو أثناءه (مثلًا قبل 50 دقيقة من بدايته): يظهر عندها مكان البث على الموقع. عطّله عند انتهاء البث لإخفائه.'],
-    'Facebook propose un lecteur intégré. Instagram et TikTok ouvrent le live sur leur plateforme et nécessitent le compte correspondant.': ['Facebook provides an embedded player. Instagram and TikTok open the live on their platform and require the matching account.', 'يوفر فيسبوك مشغلًا مدمجًا. يفتح إنستغرام وتيك توك البث على منصتهما ويتطلبان الحساب الموافق.'],
+    'Facebook propose un lecteur intégré. Instagram et TikTok ouvrent le live sur leur plateforme, sauf si vous renseignez un lecteur intégré.': ['Facebook provides an embedded player. Instagram and TikTok open the live on their platform, unless you provide an embedded player.', 'يوفر فيسبوك مشغلًا مدمجًا. يفتح إنستغرام وتيك توك البث على منصتهما، إلا إذا أضفت مشغلًا مدمجًا.'],
+    'Lien du lecteur intégré (optionnel)': ['Embedded player link (optional)', 'رابط المشغل المدمج (اختياري)'],
+    'Pour voir le live directement sur le site : diffusez en même temps via Restream, StreamYard ou YouTube Live, puis collez ici le lien du lecteur ou son code <iframe>.': ['To show the live directly on the site: stream simultaneously via Restream, StreamYard or YouTube Live, then paste the player link or its <iframe> code here.', 'لعرض البث مباشرة على الموقع: بُثّ في الوقت نفسه عبر Restream أو StreamYard أو YouTube Live، ثم الصق هنا رابط المشغل أو رمز <iframe> الخاص به.'],
+    'Lien du lecteur intégré invalide : collez un lien HTTPS ou le code <iframe> fourni par votre outil de diffusion.': ['Invalid embedded player link: paste an HTTPS link or the <iframe> code provided by your streaming tool.', 'رابط المشغل المدمج غير صالح: الصق رابط HTTPS أو رمز <iframe> الذي توفره أداة البث.'],
     'Toutes les modifications sont enregistrées.': ['All changes are saved.', 'تم حفظ جميع التعديلات.'],
     'Modifications non enregistrées.': ['Unsaved changes.', 'تعديلات غير محفوظة.'],
     'Enregistrement en cours…': ['Saving…', 'جارٍ الحفظ…'],
@@ -939,13 +1105,22 @@
     [/^Exemple, SUV de 100 000 TND depuis les Émirats : export (.+) · export seul avec dédouanement (.+)$/, (match, index) => [`Example, 100,000 TND SUV from the UAE: export ${match[1]} · export only with customs ${match[2]}`, `مثال، سيارة SUV بقيمة 100 000 د.ت من الإمارات: التصدير ${match[1].replace('TND', 'د.ت')} · التصدير فقط مع التخليص ${match[2].replace('TND', 'د.ت')}`][index]],
     [/^Dernière génération : (.+)$/, (match, index) => [`Last generated: ${match[1]}`, `آخر إنشاء: ${match[1]}`][index]],
     [/^Modifier : (.+)$/, (match, index) => [`Edit: ${match[1]}`, `تعديل: ${match[1]}`][index]],
-    [/^(.*) · (\d{4}) · (France|Dubaï)$/, (match, index, word) => `${match[1]} · ${match[2]} · ${word(match[3])}`],
+    [/^(.*) · (\d{4}) · (France|Dubaï|Corée)$/, (match, index, word) => `${match[1]} · ${match[2]} · ${word(match[3])}`],
     [/^(\d+) disponibles · (\d+) réservés · (\d+) vendus$/, (match, index) => [`${match[1]} available · ${match[2]} reserved · ${match[3]} sold`, `${match[1]} متاحة · ${match[2]} محجوزة · ${match[3]} مباعة`][index]],
     [/^(\d+) rendez-vous enregistrés$/, (match, index) => [`${match[1]} appointments recorded`, `${match[1]} مواعيد مسجلة`][index]],
-    [/^Voir tous · (.+)$/, (match, index) => [`View all · ${match[1]}`, `عرض الكل · ${match[1]}`][index]]
+    [/^Voir tous · (.+)$/, (match, index) => [`View all · ${match[1]}`, `عرض الكل · ${match[1]}`][index]],
+    [/^(\d+) véhicule\(s\) sur (\d+)$/, (match, index) => [`${match[1]} of ${match[2]} vehicle(s)`, `${match[1]} من ${match[2]} سيارة`][index]],
+    [/^(\d+) véhicule\(s\)$/, (match, index) => [`${match[1]} vehicle(s)`, `${match[1]} سيارة`][index]]
   );
+
   const norm = value => value.replace(/\s+/g, ' ').trim();
   const dict = new Map(Object.entries(DICT).map(([fr, translations]) => [norm(fr), translations]));
+  const colorNames = new Map(Object.entries(VEHICLE_COLORS).flatMap(([french, [english, arabic, swatch, ...aliases]]) =>
+    [french, english, arabic, ...aliases].map(value => [norm(value).toLowerCase(), french])));
+  window.vehicleColorSwatch = value => {
+    const french = typeof value === 'string' && colorNames.get(norm(value).toLowerCase());
+    return french ? VEHICLE_COLORS[french][2] : '';
+  };
   const params = new URLSearchParams(location.search);
   let stored = null;
   try { stored = localStorage.getItem(STORAGE_KEY); } catch {}
@@ -971,6 +1146,34 @@
     }
     return localizeCountryNames(french);
   }
+  function translateVehicleColor(value) {
+    const french = colorNames.get(norm(value).toLowerCase());
+    if (french) return translate(french);
+    return norm(value) === 'À confirmer' ? translate(value) : value;
+  }
+  function updateColorSuggestions() {
+    const list = document.getElementById('color-suggestions');
+    if (!list) return;
+    list.replaceChildren(...Object.entries(VEHICLE_COLORS).map(([french, [english, arabic, color, ...aliases]], index) => {
+      const option = document.createElement('div');
+      option.id = `color-option-${index}`;
+      option.className = 'color-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.dataset.value = translate(french);
+      option.dataset.search = [french, english, arabic, ...aliases].join(' ');
+      const swatch = document.createElement('span');
+      swatch.className = 'color-swatch';
+      swatch.style.background = color;
+      swatch.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.setAttribute('data-no-i18n', '');
+      label.textContent = option.dataset.value;
+      option.append(swatch, label);
+      return option;
+    }));
+    list.dispatchEvent(new Event('colors-updated'));
+  }
   const keepSpacing = (original, translated) => original.match(/^\s*/)[0] + translated + original.match(/\s*$/)[0];
   const skip = element => !element || element.closest('script,style,[data-no-i18n]');
 
@@ -985,7 +1188,8 @@
     }
     let state = textState.get(node);
     if (!state || node.nodeValue !== state.applied) { state = { original: node.nodeValue }; textState.set(node, state); }
-    const translated = translate(state.original);
+    const translated = node.parentElement?.hasAttribute('data-vehicle-color')
+      ? translateVehicleColor(state.original) : translate(state.original);
     state.applied = translated === state.original ? state.original : keepSpacing(state.original, translated);
     if (node.nodeValue !== state.applied) node.nodeValue = state.applied;
   }
@@ -1037,6 +1241,7 @@
     try { localStorage.setItem(STORAGE_KEY, lang); } catch {}
     const currentParams = new URLSearchParams(location.search); if (currentParams.has('lang')) { currentParams.set('lang', lang); history.replaceState(history.state, '', `?${currentParams}${location.hash}`); }
     applyDocumentLanguage();
+    updateColorSuggestions();
     translateTree(document.documentElement);
     renderDescription();
     document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
@@ -1092,8 +1297,19 @@
     <p class="help" id="demo-login-notice">Démo uniquement : saisissez n’importe quel texte non vide, pas un vrai mot de passe. Cette page n’est pas protégée.</p>
     <label for="password">Mot de passe</label>
     <input id="password" type="password" autocomplete="off" aria-describedby="demo-login-notice" required>
-    <div class="actions"><button type="submit">Se connecter</button></div>
+    <label class="switch remember-login"><input type="checkbox" id="remember-login"> Rester connecté (1 semaine)</label>
+    <div class="actions"><button type="submit">Se connecter</button><button class="light hidden" type="button" id="forgot-password">Mot de passe oublié ?</button></div>
     <p class="msg error" id="login-msg"></p>
+  </form>
+
+  <form class="card hidden" id="reset-form">
+    <h2>Nouveau mot de passe</h2>
+    <label for="new-password">Nouveau mot de passe (12 caractères minimum)</label>
+    <input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+    <label for="new-password-confirm">Confirmer le mot de passe</label>
+    <input id="new-password-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+    <div class="actions"><button type="submit">Enregistrer le mot de passe</button></div>
+    <p class="msg error" id="reset-msg"></p>
   </form>
 
   <main id="app" class="hidden admin-shell">
@@ -1151,7 +1367,7 @@
       <div class="dash-breakdowns">
         <section class="dash-panel"><div class="dash-panel-head"><h3>Par marque</h3></div><ul class="dash-bars" id="brand-list"></ul><p class="dash-hint">Cliquer sur une marque pour filtrer les véhicules</p></section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>Motorisation</h3></div><ul class="dash-bars" id="dash-fuel"></ul></section>
-        <section class="dash-panel"><div class="dash-panel-head"><h3>Provenance</h3></div><ul class="dash-bars" id="dash-origin"></ul></section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>Localisation</h3></div><ul class="dash-bars" id="dash-origin"></ul></section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>Neuf ou occasion</h3></div><ul class="dash-bars" id="dash-kind"></ul><div class="dash-range"><span>Gamme de prix</span><b id="dash-price-range">—</b></div></section>
       </div>
     </section>
@@ -1176,16 +1392,32 @@
         <div><label for="f-price">Prix (TND) *</label><input id="f-price" name="price" type="number" min="1" step="0.01" required placeholder="169000" inputmode="decimal"><small class="field-hint">Prix du véhicule, hors frais d’importation.</small></div>
         <div><label for="f-km">Kilométrage</label><input id="f-km" name="km" maxlength="20" placeholder="24 500" inputmode="numeric"><small class="field-hint">Distance parcourue en kilomètres.</small></div>
         <div><label for="f-power">Puissance</label><input id="f-power" name="power" maxlength="20" placeholder="200 ch"></div>
+        <div>
+          <label for="f-color">Couleur</label>
+          <div class="color-picker" id="color-picker">
+            <div class="color-input-wrap" id="color-input-wrap">
+              <span class="color-swatch" id="color-selected-swatch" aria-hidden="true" hidden></span>
+              <input id="f-color" name="color" maxlength="40" placeholder="Ex. Noir métallisé" dir="auto" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="color-suggestions" aria-describedby="color-help">
+              <button type="button" class="color-toggle" id="color-toggle" tabindex="-1" aria-label="Afficher les couleurs" aria-expanded="false" aria-controls="color-suggestions"><span aria-hidden="true">▾</span></button>
+            </div>
+            <div class="color-menu" id="color-menu" hidden>
+              <div class="color-options" id="color-suggestions" role="listbox" aria-label="Suggestions de couleurs"></div>
+              <p class="color-no-match" id="color-no-match" role="status" hidden>Aucune suggestion. Vous pouvez saisir une teinte personnalisée.</p>
+            </div>
+          </div>
+          <small class="field-hint" id="color-help">Choisissez une couleur ou saisissez une teinte personnalisée.</small>
+        </div>
         <div><label for="f-fuel">Motorisation</label><select id="f-fuel" name="fuel"><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option></select></div>
-        <div><label for="f-origin">Provenance</label><select id="f-origin" name="origin"><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option></select></div>
+        <div><label for="f-carOrigin">Regional specs :</label><select id="f-carOrigin" name="carOrigin"><option value="">Select regional specs</option><option>GCC</option><option>Chinese</option><option>American</option><option>Canadian</option><option>European</option><option>Japanese</option><option>Korean</option><option>Other</option></select></div>
+        <div><label for="f-origin">Localisation du véhicule</label><select id="f-origin" name="origin"><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option><option value="Corée">Corée</option></select></div>
         <div><label for="f-kind">État</label><select id="f-kind" name="kind"><option value="occasion">Occasion</option><option value="neuf">Neuf</option></select></div>
         <div><label for="f-status">Statut</label><select id="f-status" name="status"><option value="available">Disponible</option><option value="reserved">Réservé</option><option value="sold">Vendu</option></select><small class="field-hint">Choisissez la disponibilité affichée au catalogue.</small></div>
         </div>
       </fieldset>
       <fieldset class="form-block">
         <legend><span class="step-number">3</span> Photos de l’annonce</legend>
-        <div class="photo-heading"><p class="help" id="photo-help">La première photo sert de photo principale.</p><span class="photo-count"><b id="photo-count">0</b> / 10</span></div>
-        <label class="photo-dropzone editor-only" id="photo-dropzone" for="f-photos"><b>Choisir ou déposer des photos</b><span>JPG, PNG ou WebP · 8 Mo par photo · 10 photos maximum</span><input id="f-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help photo-error"></label>
+        <div class="photo-heading"><p class="help" id="photo-help">La première photo sert de photo principale.</p><span class="photo-count"><b id="photo-count">0</b> / 25</span></div>
+        <label class="photo-dropzone editor-only" id="photo-dropzone" for="f-photos"><b>Choisir ou déposer des photos</b><span>JPG, PNG ou WebP · 8 Mo par photo · 25 photos maximum</span><input id="f-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help photo-error"></label>
         <p class="msg error" id="photo-error" role="alert"></p>
         <div class="previews" id="previews"></div>
         <button class="light editor-only hidden" type="button" id="reset-photos">Annuler la sélection de photos</button>
@@ -1202,6 +1434,16 @@
 
     <section class="card" id="vehicle-list-section">
       <div class="section-heading"><h2>Véhicules en ligne</h2><div class="actions panel-heading-extra" style="margin:0"><button class="light hidden" type="button" id="clear-car-filter">Voir tous</button><button type="button" id="new-vehicle" class="editor-only">+ Ajouter un véhicule</button></div></div>
+      <div class="car-filters" role="search" aria-label="Filtrer les véhicules">
+        <input type="search" id="car-search" placeholder="Rechercher : nom, marque, finition, année…" aria-label="Rechercher un véhicule" autocomplete="off">
+        <select id="car-filter-brand" aria-label="Marque"><option value="">Toutes les marques</option></select>
+        <select id="car-filter-status" aria-label="Statut"><option value="">Tous les statuts</option><option value="available">Disponible</option><option value="reserved">Réservé</option><option value="sold">Vendu</option></select>
+        <select id="car-filter-kind" aria-label="État"><option value="">Neuf & occasion</option><option value="neuf">Neuf</option><option value="occasion">Occasion</option></select>
+        <select id="car-filter-origin" aria-label="Localisation"><option value="">Toutes les localisations</option><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option><option value="Corée">Corée</option></select>
+        <select id="car-filter-fuel" aria-label="Motorisation"><option value="">Toutes les motorisations</option><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option></select>
+        <select id="car-sort" aria-label="Trier"><option value="">Ordre d’ajout</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="year-desc">Année (récent)</option><option value="name">Nom (A → Z)</option></select>
+      </div>
+      <p class="car-count" id="car-count" aria-live="polite"></p>
       <div class="table-wrap"><table><thead><tr><th>Photo</th><th>Véhicule</th><th>Prix</th><th>Statut</th><th>Publier</th><th></th></tr></thead><tbody id="car-list"></tbody></table></div>
       <p class="help">Facebook partage le lien de l’annonce. Instagram ouvre le partage natif avec la photo si le téléphone le permet; sinon la légende est copiée et Instagram s’ouvre pour terminer la publication. La publication automatique nécessite une configuration Meta Business.</p>
     </section>
@@ -1253,8 +1495,9 @@
         <div class="grid social-live-fields hidden" id="social-live-fields">
           <div><label for="l-platform">Plateforme du live</label><select id="l-platform"><option value="instagram">Instagram</option><option value="facebook">Facebook (lecteur intégré au site)</option><option value="tiktok">TikTok</option></select></div>
           <div id="l-url-wrap"><label for="l-url">Lien de la vidéo live Facebook</label><input id="l-url" type="url" placeholder="https://www.facebook.com/allaniauto/videos/123…"></div>
+          <div id="l-player-wrap"><label for="l-player">Lien du lecteur intégré (optionnel)</label><input id="l-player" maxlength="2000" placeholder="https://… ou &lt;iframe src=&quot;…&quot;&gt;" autocomplete="off" spellcheck="false" aria-describedby="l-player-hint"><small class="field-hint" id="l-player-hint">Pour voir le live directement sur le site : diffusez en même temps via Restream, StreamYard ou YouTube Live, puis collez ici le lien du lecteur ou son code &lt;iframe&gt;.</small></div>
         </div>
-        <p class="help">Facebook propose un lecteur intégré. Instagram et TikTok ouvrent le live sur leur plateforme et nécessitent le compte correspondant.</p>
+        <p class="help">Facebook propose un lecteur intégré. Instagram et TikTok ouvrent le live sur leur plateforme, sauf si vous renseignez un lecteur intégré.</p>
       </fieldset>
       <div class="editor-actions"><p class="editor-status" id="social-status" role="status" aria-live="polite">Toutes les modifications sont enregistrées.</p><div class="actions"><button class="light" type="button" id="undo-social" disabled>Annuler les changements</button><button type="submit" id="save-social" disabled>Enregistrer les réseaux sociaux</button></div></div>
       <p class="msg" id="social-msg" role="status" aria-live="polite"></p>
@@ -1373,8 +1616,7 @@
     </section>
 
     <section class="card" id="reservations-section">
-      <div class="section-heading"><h2>Réservations (acomptes)</h2><button class="light" type="button" id="toggle-demo-reservations">Afficher les données démo</button></div>
-      <p class="demo-note">Les réservations démo sont fictives et ne sont jamais enregistrées.</p>
+      <div class="section-heading"><h2>Réservations (acomptes)</h2></div>
       <div class="table-wrap"><table><thead><tr><th>Date</th><th>Véhicule</th><th>Client</th><th>Montant</th><th>Paiement</th><th>Statut</th></tr></thead><tbody id="resa-list"></tbody></table></div>
     </section>
     </div>
@@ -1395,6 +1637,12 @@
   <script>
     const $ = id => document.getElementById(id);
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const colorMarkup = value => {
+      const color = typeof value === 'string' ? value.trim() : '';
+      if (!color) return '';
+      const swatch = window.vehicleColorSwatch?.(color);
+      return `<span class="color-value">${swatch ? `<span class="color-swatch" style="background:${esc(swatch)}" aria-hidden="true"></span>` : ''}<span data-vehicle-color dir="auto">${esc(color)}</span></span>`;
+    };
     const imgUrl = src => /^(blob:|data:image\/|\/uploads\/)/.test(src) ? src : `https://images.unsplash.com/${encodeURIComponent(src)}?auto=format&fit=crop&w=200&q=70`;
     const statusLabel = { available: 'Disponible', reserved: 'Réservé', sold: 'Vendu', pending: 'En attente', paid: 'Payé' };
     const appointmentStatusLabel = { planned: 'À confirmer', confirmed: 'Confirmé', completed: 'Terminé', cancelled: 'Annulé' };
@@ -1404,7 +1652,6 @@
     let appointments = [];
     let reservations = [];
     let carBrandFilter = '';
-    let showDemoReservations = false;
     let editingId = null;
     let highlightedCarId = null;
     const adminReadOnly = false;
@@ -1504,6 +1751,14 @@
         const existing = id ? findItem(snapshot.cars, id) : null;
         const body = options.body;
         const fields = Object.fromEntries([...body.entries()].filter(([key]) => key !== 'photos'));
+        if (fields.color !== undefined) {
+          if (typeof fields.color !== 'string' || fields.color.trim().length > 40) throw new Error('Couleur invalide (40 caractères maximum).');
+          fields.color = fields.color.trim();
+        }
+        if (fields.carOrigin !== undefined) {
+          const regionalSpecs = ['GCC', 'Chinese', 'American', 'Canadian', 'European', 'Japanese', 'Korean', 'Other'];
+          if (typeof fields.carOrigin !== 'string' || (fields.carOrigin !== '' && !regionalSpecs.includes(fields.carOrigin))) throw new Error('Spécification régionale invalide.');
+        }
         const files = body.getAll('photos').filter(file => file.size > 0);
         const images = files.length ? files.map(file => {
           const url = URL.createObjectURL(file);
@@ -1626,6 +1881,26 @@
       $('password').value = ''; showApp();
     });
     $('logout').addEventListener('click', () => { showLogin(); });
+    const resetToken = (location.hash.match(/^#reset=([a-f0-9]{64})$/) || [])[1];
+    function showResetForm() { $('reset-form').classList.remove('hidden'); $('login').classList.add('hidden'); $('app').classList.add('hidden'); $('logout').classList.add('hidden'); $('new-password').focus(); }
+    $('forgot-password').addEventListener('click', async () => {
+      $('forgot-password').disabled = true;
+      try { await api('/api/admin/password-reset', { method: 'POST' }); message('login-msg', 'E-mail de réinitialisation envoyé. Le lien est valable 30 minutes.', true); }
+      catch (error) { message('login-msg', error.message, false); }
+      finally { $('forgot-password').disabled = false; }
+    });
+    $('reset-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if ($('new-password').value !== $('new-password-confirm').value) return message('reset-msg', 'Les deux mots de passe ne correspondent pas.', false);
+      try {
+        await api('/api/admin/password-reset/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: resetToken, password: $('new-password').value }) });
+        $('new-password').value = $('new-password-confirm').value = '';
+        history.replaceState(history.state, '', location.pathname + location.search);
+        $('reset-form').classList.add('hidden');
+        showLogin();
+        message('login-msg', 'Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.', true);
+      } catch (error) { message('reset-msg', error.message, false); }
+    });
     const sidebar = $('admin-sidebar');
     const sidebarToggle = $('sidebar-menu-toggle');
     const mobileSidebar = window.matchMedia('(max-width: 760px)');
@@ -1777,11 +2052,51 @@
       $('dash-updated').textContent = new Date().toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
     }
 
+    const normalizeSearch = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const carFilterIds = ['car-search', 'car-filter-status', 'car-filter-kind', 'car-filter-origin', 'car-filter-fuel'];
+
+    function filterCars(list, filters) {
+      const terms = normalizeSearch(filters.q).split(/\s+/).filter(Boolean);
+      const result = list.filter(car => {
+        if (filters.brand && car.brand !== filters.brand) return false;
+        if (filters.status && car.status !== filters.status) return false;
+        if (filters.kind && car.kind !== filters.kind) return false;
+        if (filters.origin && car.origin !== filters.origin) return false;
+        if (filters.fuel && car.fuel !== filters.fuel) return false;
+        if (!terms.length) return true;
+        const haystack = normalizeSearch([car.name, car.brand, car.trim, car.year, car.id, car.fuel, car.carOrigin, car.origin === 'Dubaï' ? 'Dubaï Émirats arabes unis' : car.origin].join(' '));
+        return terms.every(term => haystack.includes(term));
+      });
+      const byNumber = key => (a, b) => (Number(a[key]) || 0) - (Number(b[key]) || 0);
+      if (filters.sort === 'price-asc') result.sort(byNumber('price'));
+      else if (filters.sort === 'price-desc') result.sort((a, b) => byNumber('price')(b, a));
+      else if (filters.sort === 'year-desc') result.sort((a, b) => byNumber('year')(b, a));
+      else if (filters.sort === 'name') result.sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr', { sensitivity: 'base' }));
+      return result;
+    }
+
+    function currentCarFilters() {
+      return { q: $('car-search').value, brand: carBrandFilter, status: $('car-filter-status').value, kind: $('car-filter-kind').value, origin: $('car-filter-origin').value, fuel: $('car-filter-fuel').value, sort: $('car-sort').value };
+    }
+
+    function resetCarFilters() {
+      carBrandFilter = '';
+      carFilterIds.forEach(id => { $(id).value = ''; });
+    }
+
     function renderCars() {
-      const visibleCars = carBrandFilter ? cars.filter(car => car.brand === carBrandFilter) : cars;
-      $('car-list').innerHTML = visibleCars.map(car => `<tr data-car-id="${esc(car.id)}"${car.id === highlightedCarId ? ' class="row-new"' : ''}><td><img src="${esc(imgUrl(car.image))}" alt=""></td><td><strong>${esc(car.name)}</strong><br><small>${esc(car.trim)} · ${esc(car.year)} · ${esc(car.origin)}</small></td><td>${Number(car.price).toLocaleString('fr-FR')} TND</td><td><span class="pill ${esc(car.status)}">${statusLabel[car.status] || ''}</span></td><td><div class="share-actions"><button class="light" type="button" data-share-facebook="${esc(car.id)}">Facebook</button><button class="light" type="button" data-share-instagram="${esc(car.id)}">Instagram</button></div></td><td style="white-space:nowrap"><button class="light" data-edit="${esc(car.id)}">Modifier</button> <button class="danger" data-delete="${esc(car.id)}">Supprimer</button></td></tr>`).join('') || '<tr><td colspan="6">Aucun véhicule pour cette marque.</td></tr>';
-      $('clear-car-filter').classList.toggle('hidden', !carBrandFilter);
-      $('clear-car-filter').textContent = carBrandFilter ? `Voir tous · ${carBrandFilter}` : 'Voir tous';
+      const brands = [...new Set(cars.map(car => car.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+      if (carBrandFilter && !brands.includes(carBrandFilter)) brands.push(carBrandFilter);
+      $('car-filter-brand').innerHTML = '<option value="">Toutes les marques</option>' + brands.map(brand => `<option value="${esc(brand)}">${esc(brand)}</option>`).join('');
+      $('car-filter-brand').value = carBrandFilter;
+      const filters = currentCarFilters();
+      const visibleCars = filterCars(cars, filters);
+      const filtered = Boolean(filters.q.trim() || filters.brand || filters.status || filters.kind || filters.origin || filters.fuel);
+      const empty = cars.length ? 'Aucun véhicule ne correspond à votre recherche.' : 'Aucun véhicule enregistré pour le moment.';
+      $('car-list').innerHTML = visibleCars.map(car => `<tr data-car-id="${esc(car.id)}"${car.id === highlightedCarId ? ' class="row-new"' : ''}><td><img src="${esc(imgUrl(car.image))}" alt=""></td><td><strong>${esc(car.name)}</strong><br><small>${esc(car.trim)} · ${esc(car.year)} · ${esc(car.origin)}${typeof car.color === 'string' && car.color.trim() ? ` · ${colorMarkup(car.color)}` : ''}</small></td><td>${Number(car.price).toLocaleString('fr-FR')} TND</td><td><span class="pill ${esc(car.status)}">${statusLabel[car.status] || ''}</span></td><td><div class="share-actions"><button class="light" type="button" data-share-facebook="${esc(car.id)}">Facebook</button><button class="light" type="button" data-share-instagram="${esc(car.id)}">Instagram</button></div></td><td style="white-space:nowrap"><button class="light" data-edit="${esc(car.id)}">Modifier</button> <button class="danger" data-delete="${esc(car.id)}">Supprimer</button></td></tr>`).join('') || `<tr><td colspan="6">${empty}</td></tr>`;
+      $('car-count').textContent = filtered ? `${visibleCars.length} véhicule(s) sur ${cars.length}` : `${cars.length} véhicule(s)`;
+      $('clear-car-filter').classList.toggle('hidden', !filtered);
+      $('clear-car-filter').textContent = 'Réinitialiser les filtres';
     }
 
     function renderExportRequests() {
@@ -1800,14 +2115,7 @@
     }
 
     function renderReservations() {
-      const demoRows = showDemoReservations ? [
-        { carName: 'Mercedes-Benz Classe C', name: 'Sarah Ben Ali', email: 'sarah.demo@example.com', phone: '+971 50 000 0001', amount: 500, currency: 'EUR', provider: 'stripe', status: 'paid', createdAt: new Date(Date.now() - 2 * 86400000).toISOString(), demo: true },
-        { carName: 'BMW Série 3', name: 'Youssef Martin', email: 'youssef.demo@example.com', phone: '+216 20 000 002', amount: 500, currency: 'EUR', provider: 'mamo', status: 'pending', createdAt: new Date(Date.now() - 86400000).toISOString(), demo: true },
-        { carName: 'Porsche 911', name: 'Amira Haddad', email: 'amira.demo@example.com', phone: '+971 50 000 0003', amount: 500, currency: 'EUR', provider: 'stripe', status: 'failed', createdAt: new Date(Date.now() - 3600000).toISOString(), demo: true }
-      ] : [];
-      const rows = [...reservations, ...demoRows];
-      $('resa-list').innerHTML = rows.map(item => `<tr><td>${new Date(item.createdAt).toLocaleString('fr-FR')}</td><td>${esc(item.carName)}${item.demo ? ' <span class="pill demo">Démo</span>' : ''}</td><td><strong>${esc(item.name)}</strong><br><small>${esc(item.email)} ${esc(item.phone)}</small></td><td>${esc(item.amount)} ${esc(item.currency)}</td><td>${item.provider === 'stripe' ? 'Stripe' : 'Mamo Pay'}</td><td><span class="pill ${esc(item.status)}">${statusLabel[item.status] || (item.status === 'failed' ? 'Échec' : esc(item.status))}</span></td></tr>`).join('') || '<tr><td colspan="6">Aucune réservation pour le moment.</td></tr>';
-      $('toggle-demo-reservations').textContent = showDemoReservations ? 'Masquer les données démo' : 'Afficher les données démo';
+      $('resa-list').innerHTML = reservations.map(item => `<tr><td>${new Date(item.createdAt).toLocaleString('fr-FR')}</td><td>${esc(item.carName)}</td><td><strong>${esc(item.name)}</strong><br><small>${esc(item.email)} ${esc(item.phone)}</small></td><td>${esc(item.amount)} ${esc(item.currency)}</td><td>${item.provider === 'stripe' ? 'Stripe' : 'Mamo Pay'}</td><td><span class="pill ${esc(item.status)}">${statusLabel[item.status] || (item.status === 'failed' ? 'Échec' : esc(item.status))}</span></td></tr>`).join('') || '<tr><td colspan="6">Aucune réservation pour le moment.</td></tr>';
     }
 
     function initializeCollapsiblePanels() {
@@ -1886,7 +2194,6 @@
       message('car-msg', 'Légende copiée. Ajoutez la photo dans Instagram pour publier.', true);
     }
 
-    $('toggle-demo-reservations').addEventListener('click', () => { showDemoReservations = !showDemoReservations; renderReservations(); });
 
     $('refresh-dashboard').addEventListener('click', () => loadAll().catch(error => alert(error.message)));
     $('brand-list').addEventListener('click', event => {
@@ -1896,7 +2203,10 @@
       renderDashboard(); renderCars();
       showAdminPage('vehicles', true);
     });
-    $('clear-car-filter').addEventListener('click', () => { carBrandFilter = ''; renderDashboard(); renderCars(); });
+    $('clear-car-filter').addEventListener('click', () => { resetCarFilters(); $('car-sort').value = ''; renderDashboard(); renderCars(); });
+    $('car-search').addEventListener('input', renderCars);
+    $('car-filter-brand').addEventListener('change', () => { carBrandFilter = $('car-filter-brand').value; renderDashboard(); renderCars(); });
+    ['car-filter-status', 'car-filter-kind', 'car-filter-origin', 'car-filter-fuel', 'car-sort'].forEach(id => $(id).addEventListener('change', renderCars));
     $('dashboard-section').addEventListener('click', event => {
       const link = event.target.closest('a[data-admin-page]');
       if (!link) return;
@@ -1960,12 +2270,117 @@
       selectedPhotos = [];
       $('f-photos').value = '';
     }
+    const colorInput = $('f-color');
+    const colorPicker = $('color-picker');
+    const colorList = $('color-suggestions');
+    const colorMenu = $('color-menu');
+    const colorToggle = $('color-toggle');
+    let activeColorOption = null;
+    const colorOptions = () => [...colorList.querySelectorAll('[role="option"]')];
+    const normalizeColorSearch = value => normalizeSearch(value).replace(/[\u064b-\u065f\u0670]/g, '');
+    function updateColorSwatch() {
+      const swatch = window.vehicleColorSwatch?.(colorInput.value);
+      $('color-selected-swatch').hidden = !swatch;
+      $('color-selected-swatch').style.background = swatch || '';
+      $('color-input-wrap').classList.toggle('has-color', !!swatch);
+    }
+    function setActiveColorOption(option) {
+      activeColorOption = option;
+      colorOptions().forEach(item => {
+        const active = item === option;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-selected', String(active));
+      });
+      if (option) {
+        colorInput.setAttribute('aria-activedescendant', option.id);
+        option.scrollIntoView({ block: 'nearest' });
+      } else {
+        colorInput.removeAttribute('aria-activedescendant');
+      }
+    }
+    function filterColorSuggestions(showAll = false) {
+      const terms = showAll ? [] : normalizeColorSearch(colorInput.value).split(/\s+/).filter(Boolean);
+      let matches = 0;
+      colorOptions().forEach(option => {
+        const search = normalizeColorSearch(option.dataset.search);
+        option.hidden = !terms.every(term => search.includes(term));
+        if (!option.hidden) matches++;
+      });
+      $('color-no-match').hidden = matches > 0;
+      setActiveColorOption(null);
+    }
+    function setColorMenu(open, showAll = false) {
+      colorMenu.hidden = !open;
+      colorInput.setAttribute('aria-expanded', String(open));
+      colorToggle.setAttribute('aria-expanded', String(open));
+      colorToggle.setAttribute('aria-label', open ? 'Masquer les couleurs' : 'Afficher les couleurs');
+      if (open) filterColorSuggestions(showAll);
+      else setActiveColorOption(null);
+    }
+    function selectColor(option) {
+      colorInput.value = option.dataset.value;
+      colorInput.dispatchEvent(new Event('input', { bubbles: true }));
+      colorInput.focus();
+      setColorMenu(false);
+    }
+    colorInput.addEventListener('focus', () => setColorMenu(true, !!window.vehicleColorSwatch?.(colorInput.value)));
+    colorInput.addEventListener('click', () => {
+      if (colorMenu.hidden) setColorMenu(true, !!window.vehicleColorSwatch?.(colorInput.value));
+    });
+    colorInput.addEventListener('input', () => {
+      updateColorSwatch();
+      if (colorMenu.hidden) setColorMenu(true, !!window.vehicleColorSwatch?.(colorInput.value));
+      else filterColorSuggestions();
+    });
+    colorInput.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (colorMenu.hidden) setColorMenu(true);
+        const visible = colorOptions().filter(option => !option.hidden);
+        if (!visible.length) return;
+        const index = visible.indexOf(activeColorOption);
+        const next = index < 0 ? (event.key === 'ArrowDown' ? 0 : visible.length - 1)
+          : (index + (event.key === 'ArrowDown' ? 1 : -1) + visible.length) % visible.length;
+        setActiveColorOption(visible[next]);
+      } else if (event.key === 'Enter' && !colorMenu.hidden && activeColorOption) {
+        event.preventDefault();
+        selectColor(activeColorOption);
+      } else if (event.key === 'Escape' || event.key === 'Tab') {
+        setColorMenu(false);
+      }
+    });
+    colorToggle.addEventListener('click', () => {
+      const open = colorMenu.hidden;
+      colorInput.focus();
+      setColorMenu(open, true);
+    });
+    colorList.addEventListener('mousedown', event => {
+      if (event.target.closest('[role="option"]')) event.preventDefault();
+    });
+    colorList.addEventListener('click', event => {
+      const option = event.target.closest('[role="option"]');
+      if (option && !option.hidden) selectColor(option);
+    });
+    colorList.addEventListener('colors-updated', () => {
+      filterColorSuggestions();
+      updateColorSwatch();
+    });
+    document.addEventListener('click', event => {
+      if (!colorPicker.contains(event.target) && !colorMenu.hidden) setColorMenu(false);
+    });
+    document.addEventListener('focusin', event => {
+      if (!colorPicker.contains(event.target) && !colorMenu.hidden) setColorMenu(false);
+    });
     function updateCarPreview() {
       const source = selectedPhotos[0]?.url || currentPhotoUrls[0];
       $('vehicle-preview-media').innerHTML = source ? `<img src="${esc(source)}" alt="${esc($('f-name').value || 'Aperçu de l’annonce')}">` : '<span>Ajoutez vos photos</span>';
       $('vehicle-preview-name').textContent = $('f-name').value || 'Nom du véhicule';
       $('vehicle-preview-trim').textContent = $('f-trim').value;
-      $('vehicle-preview-specs').innerHTML = [$('f-year').value, $('f-fuel').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`).join(' · ');
+      const specs = [$('f-year').value, $('f-fuel').value, $('f-carOrigin').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`);
+      const color = $('f-color').value.trim();
+      if (color) specs.push(colorMarkup(color));
+      updateColorSwatch();
+      $('vehicle-preview-specs').innerHTML = specs.join(' · ');
       $('vehicle-preview-price').textContent = $('f-price').value ? `${Number($('f-price').value).toLocaleString('fr-FR')} TND` : '— TND';
       $('vehicle-preview-status').textContent = statusLabel[$('f-status').value];
       $('vehicle-preview-status').className = 'pill ' + $('f-status').value;
@@ -1981,7 +2396,7 @@
       if (adminReadOnly) return;
       const incoming = Array.from(files);
       let error = '';
-      if (selectedPhotos.length + incoming.length > 10) error = 'Vous pouvez ajouter 10 photos maximum.';
+      if (selectedPhotos.length + incoming.length > 25) error = 'Vous pouvez ajouter 25 photos maximum.';
       else if (incoming.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) error = 'Choisissez des images JPG, PNG ou WebP.';
       else if (incoming.some(file => file.size > 8 * 1024 * 1024)) error = 'Chaque photo doit peser au maximum 8 Mo.';
       $('f-photos').value = '';
@@ -1995,6 +2410,7 @@
       clearSelectedPhotos();
       currentPhotoUrls = [];
       $('car-form').reset();
+      setColorMenu(false);
       $('form-title').textContent = 'Ajouter un véhicule'; $('submit-car').textContent = 'Ajouter le véhicule';
       $('photo-help').textContent = 'La première photo sert de photo principale.'; $('cancel-edit').classList.add('hidden');
       $('photo-error').textContent = '';
@@ -2059,7 +2475,7 @@
         clearSelectedPhotos();
         currentPhotoUrls = (car.images?.length ? car.images : [car.image]).filter(Boolean).map(imgUrl);
         editingId = editId;
-        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'price', 'fuel', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
+        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'color', 'price', 'fuel', 'carOrigin', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
         $('form-title').textContent = 'Modifier : ' + car.name; $('submit-car').textContent = 'Enregistrer les modifications';
         $('photo-help').textContent = 'Laissez vide pour conserver les photos actuelles. De nouvelles photos remplacent les anciennes.';
         $('photo-error').textContent = '';
@@ -2096,6 +2512,7 @@
 
     $('car-form').addEventListener('submit', async event => {
       event.preventDefault();
+      setColorMenu(false);
       const body = new FormData($('car-form'));
       body.delete('photos');
       selectedPhotos.forEach(photo => body.append('photos', photo.file));
@@ -2108,7 +2525,7 @@
         resetForm();
         message('car-msg', 'Votre annonce n’est pas encore enregistrée.', true);
         highlightedCarId = saved?.id || null;
-        carBrandFilter = '';
+        resetCarFilters();
         await loadAll();
         showAdminPage('vehicles', true);
         $('admin-content').scrollTop = 0;
@@ -2129,7 +2546,7 @@
       return {
         instagramUsername: $('s-insta').value.trim(), facebookUrl: $('s-fb').value.trim(), tiktokUsername: $('s-tiktok').value.trim(),
         posts: [...$('social-posts').querySelectorAll('input')].map(input => input.value.trim()).filter(Boolean),
-        live: { active: $('l-active').checked, platform: $('l-platform').value, url: $('l-url').value.trim() }
+        live: { active: $('l-active').checked, platform: $('l-platform').value, url: $('l-url').value.trim(), player: $('l-player').value.trim() }
       };
     }
     function toggleLiveUrl() {
@@ -2142,6 +2559,12 @@
       $('l-url').required = facebook;
       const parsed = facebook ? SocialLinks.parseSocialUrl($('l-url').value) : null;
       $('l-url').setCustomValidity(facebook && (!parsed || parsed.platform !== 'facebook') ? 'Pour un live Facebook, collez le lien de la vidéo en direct.' : '');
+      const playerEnabled = active && !facebook;
+      $('l-player-wrap').classList.toggle('hidden', !playerEnabled);
+      $('l-player').disabled = !playerEnabled || socialSaving || adminReadOnly;
+      const playerInvalid = playerEnabled && SocialLinks.parseLivePlayer($('l-player').value) === null;
+      $('l-player').setCustomValidity(playerInvalid ? 'Lien du lecteur intégré invalide : collez un lien HTTPS ou le code <iframe> fourni par votre outil de diffusion.' : '');
+      $('l-player').setAttribute('aria-invalid', String(playerInvalid));
     }
     function updatePostRow(row) {
       const input = row.querySelector('input');
@@ -2212,6 +2635,7 @@
       $('l-active').checked = Boolean(social.live?.active);
       $('l-platform').value = social.live?.platform || 'instagram';
       $('l-url').value = social.live?.platform === 'facebook' ? social.live.url || '' : '';
+      $('l-player').value = social.live?.platform !== 'facebook' ? social.live?.player || '' : '';
       savedSocialBody = JSON.stringify(socialFormData());
       updateSocialState();
     }

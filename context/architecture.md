@@ -90,7 +90,12 @@ and appointments contain personal information.
 Admin data operations require an in-memory session token in an HttpOnly,
 SameSite=Strict cookie. The cookie is marked Secure when `BASE_URL` starts with
 HTTPS. Login uses a configured password of at least 12 characters and an
-in-memory per-IP attempt limit. Vehicle uploads accept up to 10 JPEG, PNG or
+in-memory per-IP attempt limit. Sessions last 8 hours, or 7 days when « Rester
+connecté » is checked; they are kept in memory, so a server restart or deploy
+signs the admin out. « Mot de passe oublié ? » e-mails a single-use link (valid
+30 minutes, at most one request per minute) to `ADMIN_EMAIL` through Resend. The
+new password is stored as a scrypt hash in the `admin-auth.json` document, then
+replaces `ADMIN_PASSWORD` and signs out every session. Vehicle uploads accept up to 25 JPEG, PNG or
 WebP images, each up to 8 MiB, with content signature checks.
 
 [social-links.js](../social-links.js) shares profile normalization and post URL
@@ -158,7 +163,8 @@ without committing secrets. The server loads `.env` when present.
 | --- | --- |
 | `PORT`, `BASE_URL` | Listening port and public URL used for return/share links and cookie security |
 | `DATABASE_URL`, `DATABASE_URL_POOLED` | Direct PostgreSQL URL for initialization and pooled URL for application requests. `*.neon.tech` URLs use the Neon WebSocket driver (`@neondatabase/serverless`, port 443); other hosts use `postgrejs` (port 5432) |
-| `ADMIN_PASSWORD` | Admin password; administration login is disabled if shorter than 12 characters |
+| `ADMIN_PASSWORD` | Initial admin password; administration login is disabled if shorter than 12 characters and no reset password exists |
+| `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM` | Password reset e-mail recipient, Resend API key and sender (default `Prime Cars <onboarding@resend.dev>`); reset is disabled when the e-mail or key is missing |
 | `DEPOSIT_AMOUNT`, `DEPOSIT_CURRENCY` | Deposit configuration |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe checkout and optional signed webhook |
 | `MAMO_API_KEY`, `MAMO_ENV` | Mamo payment links and sandbox/production endpoint |

@@ -94,13 +94,22 @@ s'ouvrent sur leur plateforme ; Facebook conserve son lecteur intégré.
 Le bouton d'enregistrement et l'annulation indiquent les changements non enregistrés.
 
 La page **Ajouter un véhicule** regroupe identité, caractéristiques/prix et photos.
+Le champ facultatif **Regional specs :** indique les spécifications régionales
+(GCC, Chinese, American, Canadian, European, Japanese, Korean ou Other).
+**Localisation du véhicule** indique où
+il se trouve (France, Émirats arabes unis ou Corée) et reste utilisée pour le transport.
+Pour la Corée, le transport est indiqué « Sur devis » : aucun tarif n'est supposé.
+Les véhicules existants conservent leur localisation ; leurs spécifications restent
+à confirmer tant qu'elles n'ont pas été renseignées.
+Dans les données, `origin` conserve la localisation historique et `carOrigin` contient
+les spécifications régionales ; ce dernier champ peut être vide.
 Le champ facultatif **Couleur** propose des suggestions illustrées dans la langue choisie,
 filtrables en saisissant un nom en français, anglais ou arabe. Il accepte aussi une teinte
 personnalisée. La couleur apparaît dans le catalogue et sur la fiche du véhicule ; les annonces
 sans couleur indiquent « À confirmer ». Les teintes personnalisées restent affichées telles
 qu'elles ont été saisies, sans pastille de couleur.
 Les photos peuvent être ajoutées en plusieurs sélections ou par glisser-déposer :
-10 maximum, 8 Mo chacune, JPG/PNG/WebP. Choisissez la photo principale ou retirez
+25 maximum, 8 Mo chacune, JPG/PNG/WebP. Choisissez la photo principale ou retirez
 une photo avant d'enregistrer. En modification, les photos actuelles restent
 conservées tant qu'aucune nouvelle sélection n'est enregistrée ; une nouvelle
 sélection remplace toute la galerie. L'aperçu de l'annonce est visible sur ordinateur.

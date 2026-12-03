@@ -70,6 +70,235 @@ test('demo vehicles retain, update and clear optional custom colours', async t =
   assert.equal((await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: update })).color, '');
 });
 
+test('demo vehicles keep their specification separate from location', async t => {
+  const api = createApi(initial);
+  t.after(() => api.dispose());
+  const form = carForm('Origin test');
+  form.set('carOrigin', 'GCC');
+  const car = await api('/api/admin/cars', { method: 'POST', body: form });
+  assert.equal(car.carOrigin, 'GCC');
+  assert.equal(car.origin, 'France');
+  form.set('origin', 'Dubaï');
+  form.set('carOrigin', 'American');
+  const updated = await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form });
+  assert.equal(updated.carOrigin, 'American');
+  assert.equal(updated.origin, 'Dubaï');
+  form.delete('carOrigin');
+  assert.equal((await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form })).carOrigin, 'American');
+  form.set('carOrigin', 'Américaine');
+  await assert.rejects(api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form }), /Spécification régionale invalide/);
+  form.set('carOrigin', '');
+  assert.equal((await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form })).carOrigin, '');
+});
+
+test('storefront shows the vehicle origin separately from its location, including legacy listings', () => {
+  for (const file of [path.join(__dirname, '..', 'index.html'), path.join(__dirname, 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /<small>Localisation<\/small><strong id="detail-origin">/);
+    assert.match(html, /<small>Regional specs :<\/small><strong id="detail-car-origin"/);
+    const location = html.match(/setText\('detail-origin',currentCar\.origin\)/);
+    const origin = html.match(/setText\('detail-car-origin',[^;]+\)/);
+    assert.ok(location && origin);
+    const details = car => {
+      const values = {};
+      vm.runInNewContext(`${location[0]};${origin[0]};`, {
+        currentCar: car, setText: (id, value) => { values[id] = value; }
+      });
+      return values;
+    };
+    assert.deepEqual(details({ origin: 'France', carOrigin: 'GCC' }), { 'detail-origin': 'France', 'detail-car-origin': 'GCC' });
+    assert.deepEqual(details({ origin: 'Dubaï' }), { 'detail-origin': 'Dubaï', 'detail-car-origin': 'À confirmer' });
+  }
+});
+
+test('Korean locations appear in the catalogue and get shipping by quotation', () => {
+  for (const file of [path.join(__dirname, '..', 'index.html'), path.join(__dirname, 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /name="origin" value="Corée" checked/);
+    assert.match(html, /data-country="Corée"/);
+    assert.match(html, /\['France','Dubaï','Corée'\]\.includes\(quoteCar\.origin\)/);
+    const purchase = html.match(/setText\('purchase-origin',[^;]+\)/);
+    const shipping = html.match(/setText\('detail-shipping',[^;]+\)/);
+    const estimate = html.match(/function updateEstimate\(\)\{[^\n]+\}/);
+    assert.ok(purchase && shipping && estimate);
+    const values = {};
+    const elements = {
+      'vehicle-value': { value: '100000' },
+      'vehicle-type': { selectedIndex: 0 },
+      'export-customs': { checked: false },
+      'export-other-country': { value: '' },
+      'summary-total': { nextElementSibling: { style: {} } }
+    };
+    const context = {
+      currentCar: { origin: 'Corée' }, origin: 'Corée', exportMode: false,
+      SHIPPING: { france: 4500, dubai: 8500, suv: 1500, insuranceRate: 1, support: 1200 },
+      EXPORT_SHIPPING: {}, document: { getElementById: id => elements[id] },
+      money: value => String(value), setText: (id, value) => { values[id] = value; }
+    };
+    vm.runInNewContext(`${purchase[0]};${shipping[0]};${estimate[0]};updateEstimate();`, context);
+    assert.equal(values['purchase-origin'], 'Véhicule situé en Corée');
+    assert.equal(values['detail-shipping'], 'Sur devis');
+    assert.equal(values['summary-country'], 'Corée');
+    assert.equal(values['summary-shipping'], 'Sur devis');
+    assert.equal(values['summary-total'], 'Sur devis');
+    assert.equal(elements['summary-total'].nextElementSibling.style.display, 'none');
+
+    context.currentCar.origin = 'France';
+    vm.runInNewContext(`${purchase[0]};${shipping[0]};`, context);
+    assert.equal(values['purchase-origin'], 'Véhicule situé en France');
+    assert.equal(values['detail-shipping'], 'À partir de 4500 TND');
+    context.currentCar.origin = 'Dubaï';
+    vm.runInNewContext(`${purchase[0]};${shipping[0]};`, context);
+    assert.equal(values['purchase-origin'], 'Véhicule situé à Dubaï');
+    assert.equal(values['detail-shipping'], 'À partir de 8500 TND');
+    context.origin = 'France';
+    vm.runInNewContext('updateEstimate()', context);
+    assert.equal(values['summary-shipping'], '4500 TND');
+    context.origin = 'Dubaï';
+    vm.runInNewContext('updateEstimate()', context);
+    assert.equal(values['summary-shipping'], '8500 TND');
+
+    const selectOrigin = html.match(/function selectOrigin\(value\)\{[^\n]+\}/);
+    const setMode = html.match(/function setMode\(mode\)\{[^\n]+\}/);
+    assert.ok(selectOrigin && setMode);
+    elements['other-country-field'] = {};
+    elements['export-done'] = {};
+    elements.project = { classList: { toggle() {} }, querySelectorAll: () => [] };
+    context.document.querySelectorAll = () => [];
+    context.origin = 'Corée';
+    context.catalogueOrigin = 'France';
+    vm.runInNewContext(`${selectOrigin[0]};${setMode[0]};setMode('catalogue')`, context);
+    assert.equal(context.origin, 'Corée');
+    vm.runInNewContext("setMode('export')", context);
+    assert.equal(context.origin, 'France');
+    vm.runInNewContext("setMode('catalogue')", context);
+    assert.equal(context.origin, 'Corée');
+    assert.equal(values['summary-shipping'], 'Sur devis');
+    assert.equal(values['summary-total'], 'Sur devis');
+
+    const filter = html.match(/function filterCars\(\)\{[^\n]+\}/);
+    assert.ok(filter);
+    const shown = {};
+    const controls = {
+      'brand-filter': { value: 'all' }, 'budget-filter': { value: '500000' },
+      'catalog-query': { value: '' }, sort: { value: '' },
+      'catalog-cards': {}, 'result-count': {}, 'budget-label': {},
+      empty: { classList: { toggle: (name, value) => { shown[name] = value; } } }
+    };
+    const selections = { kind: ['occasion'], origin: ['France', 'Dubaï', 'Corée'], fuel: ['Diesel'] };
+    const catalogue = {
+      cars: [{ id: 'fr', brand: 'A', name: 'A', kind: 'occasion', origin: 'France', fuel: 'Diesel', price: 100 },
+        { id: 'kr', brand: 'B', name: 'B', kind: 'occasion', origin: 'Corée', fuel: 'Diesel', price: 200 }],
+      document: {
+        getElementById: id => controls[id],
+        querySelectorAll: selector => selections[selector.match(/name="([^"]+)"/)[1]].map(value => ({ value }))
+      },
+      normalizeSearch: value => String(value).toLowerCase(), card: car => car.id,
+      money: String, icons: () => {}
+    };
+    vm.runInNewContext(`${filter[0]};filterCars()`, catalogue);
+    assert.equal(controls['catalog-cards'].innerHTML, 'frkr');
+    selections.origin = ['Corée'];
+    vm.runInNewContext('filterCars()', catalogue);
+    assert.equal(controls['catalog-cards'].innerHTML, 'kr');
+    assert.equal(shown.hidden, true);
+  }
+});
+
+test('colour suggestions and vehicle labels translate without assigning swatches to custom shades', () => {
+  class Element {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase();
+      this.nodeType = 1;
+      this.childNodes = [];
+      this.attributes = new Map();
+      this.dataset = {};
+      this.style = {};
+    }
+    setAttribute(name, value) { this.attributes.set(name, value); }
+    hasAttribute(name) { return this.attributes.has(name); }
+    getAttribute(name) { return this.attributes.get(name); }
+    append(...nodes) { nodes.forEach(node => { node.parentElement = this; this.childNodes.push(node); }); }
+    replaceChildren(...nodes) { this.childNodes = []; this.append(...nodes); }
+    set textContent(value) { this.childNodes = [{ nodeType: 3, nodeValue: value, parentElement: this }]; }
+    get textContent() { return this.childNodes.map(node => node.nodeType === 3 ? node.nodeValue : node.textContent).join(''); }
+    querySelectorAll() {
+      const descendants = [];
+      const visit = node => node.childNodes?.forEach(child => {
+        if (child.nodeType === 1) { descendants.push(child); visit(child); }
+      });
+      visit(this);
+      return descendants;
+    }
+    closest() {
+      for (let node = this; node; node = node.parentElement) {
+        if (['SCRIPT', 'STYLE'].includes(node.tagName) || node.hasAttribute('data-no-i18n')) return node;
+      }
+      return null;
+    }
+    dispatchEvent() {}
+  }
+  const root = new Element('html');
+  const list = new Element('div');
+  const known = new Element('span');
+  const custom = new Element('span');
+  const missing = new Element('span');
+  for (const element of [known, custom, missing]) element.setAttribute('data-vehicle-color', '');
+  known.textContent = 'Metallic black';
+  custom.textContent = 'Bleu polaire satiné';
+  missing.textContent = 'À confirmer';
+  root.append(list, known, custom, missing);
+  const listeners = {};
+  const document = {
+    documentElement: root, head: new Element('head'),
+    getElementById: id => id === 'color-suggestions' ? list : null,
+    createElement: tag => new Element(tag),
+    querySelectorAll: () => [],
+    addEventListener: (type, callback) => { listeners[type] = callback; },
+    createTreeWalker: element => {
+      const texts = [];
+      const visit = node => node.childNodes?.forEach(child => child.nodeType === 3 ? texts.push(child) : visit(child));
+      visit(element);
+      return { nextNode: () => texts.shift() || null };
+    }
+  };
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'i18n.js'), 'utf8'), {
+    window, document, URLSearchParams, Event,
+    location: { search: '', hash: '' }, history: {},
+    localStorage: { getItem: () => null, setItem() {} },
+    Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 }, NodeFilter: { SHOW_TEXT: 4 },
+    MutationObserver: class { observe() {} }
+  });
+  listeners.DOMContentLoaded();
+  const switchLanguage = lang => listeners.click({ target: { closest: () => ({ dataset: { lang } }) } });
+  const option = name => list.childNodes.find(item => item.dataset.value === name);
+
+  assert.equal(known.textContent, 'Noir métallisé');
+  assert.ok(option('Blanc').childNodes[0].style.background);
+  assert.equal(option('Blanc').childNodes[0].getAttribute('aria-hidden'), 'true');
+  assert.equal(option('Blanc').childNodes[1].textContent, 'Blanc');
+  assert.equal(window.vehicleColorSwatch('White'), window.vehicleColorSwatch('أبيض'));
+  assert.equal(window.vehicleColorSwatch('Gray'), window.vehicleColorSwatch('Gris'));
+  assert.match(option('Gris').dataset.search, /Gray/);
+  assert.equal(window.vehicleColorSwatch('Multicolor'), window.vehicleColorSwatch('Multicolore'));
+  assert.equal(window.vehicleColorSwatch('Bleu polaire satiné'), '');
+  assert.equal(window.vehicleColorSwatch('#ffffff'), '');
+
+  switchLanguage('en');
+  assert.equal(known.textContent, 'Metallic black');
+  assert.equal(option('White').childNodes[1].textContent, 'White');
+  assert.equal(custom.textContent, 'Bleu polaire satiné');
+  assert.equal(missing.textContent, 'To be confirmed');
+  switchLanguage('ar');
+  assert.equal(root.dir, 'rtl');
+  assert.equal(known.textContent, 'أسود معدني');
+  assert.equal(option('أبيض').childNodes[1].textContent, 'أبيض');
+  assert.equal(custom.textContent, 'Bleu polaire satiné');
+  switchLanguage('fr');
+  assert.equal(known.textContent, 'Noir métallisé');
+});
+
 test('appointments support creation, status changes, deletion and refresh reset', async () => {
   const api = createApi(initial);
   const appointment = await api('/api/admin/appointments', json('POST', {
@@ -95,6 +324,75 @@ test('live and demo navigation group the add-vehicle shortcut under vehicles', (
     assert.match(nav[1], /<div class="admin-nav-group">\s*<a data-admin-page="vehicles"[^>]*>Véhicules<\/a>\s*<a class="admin-nav-child" data-admin-page="add-car"[^>]*>\+ Ajouter un véhicule<\/a>\s*<\/div>/);
     assert.match(html, /\.admin-nav \.admin-nav-child\{margin-inline-start:16px\}/);
     assert.match(html, /<div class="actions panel-heading-extra" style="margin:0">[^]*?<button type="button" id="new-vehicle" class="editor-only">\+ Ajouter un véhicule<\/button><\/div>/);
+  }
+});
+
+test('live and demo photo counters show the 25-photo selection limit', () => {
+  const live = require('./sync').renderLiveAdmin();
+  const demo = fs.readFileSync(path.join(__dirname, 'allani', 'index.html'), 'utf8');
+  for (const html of [live, demo]) {
+    const counter = html.match(/<span class="photo-count"><b id="photo-count">(\d+)<\/b>\s*\/\s*(\d+)<\/span>/);
+    assert.ok(counter, 'Photo counter must exist');
+    assert.equal(`${counter[1]} / ${counter[2]}`, '0 / 25');
+    assert.match(html, /id="photo-dropzone"[^>]*><b>[^<]+<\/b><span>JPG, PNG ou WebP · 8 Mo par photo · 25 photos maximum<\/span>/);
+
+    const render = html.match(/function renderPhotoPreviews\(\) \{[\s\S]*?\n    \}/);
+    const add = html.match(/function addPhotoFiles\(files\) \{[\s\S]*?\n    \}/);
+    assert.ok(render && add);
+    const elements = {
+      'photo-count': { textContent: counter[1] },
+      'reset-photos': { classList: { toggle() {} } },
+      previews: { innerHTML: '' },
+      'f-photos': { value: '' },
+      'photo-error': { textContent: '' }
+    };
+    const addPhotos = vm.runInNewContext(`
+      let selectedPhotos = [], currentPhotoUrls = [];
+      const adminReadOnly = false;
+      ${render[0]}
+      ${add[0]}
+      addPhotoFiles;
+    `, {
+      $: id => elements[id],
+      esc: value => String(value),
+      updateCarPreview() {},
+      URL: { createObjectURL: file => `blob:${file.name}` }
+    });
+    const files = Array.from({ length: 25 }, (_, index) => ({ name: `${index}.png`, type: 'image/png', size: 1 }));
+    const displayedCount = () => `${elements['photo-count'].textContent} / ${counter[2]}`;
+    addPhotos([...files, { name: 'extra.png', type: 'image/png', size: 1 }]);
+    assert.equal(displayedCount(), '0 / 25');
+    assert.equal(elements['photo-error'].textContent, 'Vous pouvez ajouter 25 photos maximum.');
+    addPhotos(files.slice(0, 20));
+    assert.equal(displayedCount(), '20 / 25');
+    addPhotos(files.slice(20));
+    assert.equal(displayedCount(), '25 / 25');
+    assert.equal(elements['photo-error'].textContent, '');
+    addPhotos([{ name: 'extra.png', type: 'image/png', size: 1 }]);
+    assert.equal(displayedCount(), '25 / 25');
+    assert.equal(elements['photo-error'].textContent, 'Vous pouvez ajouter 25 photos maximum.');
+  }
+});
+
+test('the storefront gallery includes all 25 listing photos', () => {
+  for (const file of [path.join(__dirname, '..', 'index.html'), path.join(__dirname, 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    const gallery = html.match(/if\(currentCar\.images\?\.length\)\{document\.querySelector\('\.thumbs'\)\.innerHTML=[^\n]+\}/);
+    assert.ok(gallery, 'Photo gallery must exist');
+    const thumbs = { innerHTML: '' };
+    const images = Array.from({ length: 25 }, (_, index) => `/uploads/photo-${index + 1}.png`);
+    const context = {
+      currentCar: { name: 'Test car', images },
+      document: { querySelector: () => thumbs },
+      esc: value => String(value)
+    };
+    vm.runInNewContext(gallery[0], context);
+    assert.equal((thumbs.innerHTML.match(/<button\b/g) || []).length, 25);
+    for (const image of images) assert.ok(thumbs.innerHTML.includes(`data-img="${image}"`));
+    thumbs.innerHTML = 'Default gallery';
+    context.currentCar.images = [];
+    vm.runInNewContext(gallery[0], context);
+    assert.equal(thumbs.innerHTML, 'Default gallery');
   }
 });
 
@@ -148,21 +446,24 @@ test('admin vehicle list filters by search terms, criteria and sorts results', (
   const filterCars = vm.runInNewContext(`${normalize[0]}\n${filter[0]}\nfilterCars`);
   const cars = [
     { id: 'a', name: 'Mercedes-Benz Classe C', brand: 'Mercedes-Benz', trim: 'AMG Line', year: 2022, fuel: 'Diesel', origin: 'France', kind: 'occasion', status: 'available', price: 90000 },
-    { id: 'b', name: 'BMW X5', brand: 'BMW', trim: 'M Sport', year: 2025, fuel: 'Hybride', origin: 'Dubaï', kind: 'neuf', status: 'reserved', price: 250000 },
-    { id: 'c', name: 'Audi A3', brand: 'Audi', trim: 'S line', year: 2020, fuel: 'Électrique', origin: 'Dubaï', kind: 'occasion', status: 'sold', price: 60000 }
+    { id: 'b', name: 'BMW X5', brand: 'BMW', trim: 'M Sport', year: 2025, fuel: 'Hybride', origin: 'Dubaï', carOrigin: 'GCC', kind: 'neuf', status: 'reserved', price: 250000 },
+    { id: 'c', name: 'Audi A3', brand: 'Audi', trim: 'S line', year: 2020, fuel: 'Électrique', origin: 'Dubaï', kind: 'occasion', status: 'sold', price: 60000 },
+    { id: 'd', name: 'Hyundai Ioniq', brand: 'Hyundai', trim: '', year: 2021, fuel: 'Électrique', origin: 'Corée', kind: 'occasion', status: 'available', price: 100000 }
   ];
   const ids = filters => Array.from(filterCars(cars, { q: '', ...filters }), car => car.id);
-  assert.deepEqual(ids({}), ['a', 'b', 'c']);
+  assert.deepEqual(ids({}), ['a', 'b', 'c', 'd']);
   assert.deepEqual(ids({ q: 'mercedes amg' }), ['a']);
-  assert.deepEqual(ids({ q: 'electrique' }), ['c']);
+  assert.deepEqual(ids({ q: 'electrique' }), ['c', 'd']);
   assert.deepEqual(ids({ q: 'emirats' }), ['b', 'c']);
+  assert.deepEqual(ids({ q: 'gcc', origin: 'Dubaï' }), ['b']);
   assert.deepEqual(ids({ origin: 'Dubaï', kind: 'occasion' }), ['c']);
+  assert.deepEqual(ids({ origin: 'Corée' }), ['d']);
   assert.deepEqual(ids({ status: 'reserved' }), ['b']);
   assert.deepEqual(ids({ brand: 'BMW', fuel: 'Diesel' }), []);
-  assert.deepEqual(ids({ sort: 'price-desc' }), ['b', 'a', 'c']);
-  assert.deepEqual(ids({ sort: 'year-desc' }), ['b', 'a', 'c']);
-  assert.deepEqual(ids({ sort: 'name' }), ['c', 'b', 'a']);
-  assert.deepEqual(Array.from(cars, car => car.id), ['a', 'b', 'c']);
+  assert.deepEqual(ids({ sort: 'price-desc' }), ['b', 'd', 'a', 'c']);
+  assert.deepEqual(ids({ sort: 'year-desc' }), ['b', 'a', 'd', 'c']);
+  assert.deepEqual(ids({ sort: 'name' }), ['c', 'b', 'd', 'a']);
+  assert.deepEqual(Array.from(cars, car => car.id), ['a', 'b', 'c', 'd']);
 });
 
 test('site settings report save, regeneration and errors appropriately in live and demo admins', async () => {
@@ -200,6 +501,11 @@ test('generated demo embeds the adapter, enables controls and keeps live renderi
   const html = fs.readFileSync(path.join(__dirname, 'allani', 'index.html'), 'utf8');
   assert.match(html, /const demoAdminApi = createDemoAdminApi\(/);
   assert.match(html, /const adminReadOnly = false/);
+  assert.match(html, /<label for="f-carOrigin">Regional specs :<\/label><select id="f-carOrigin" name="carOrigin">/);
+  for (const regionalSpec of ['GCC', 'Chinese', 'American', 'Canadian', 'European', 'Japanese', 'Korean', 'Other']) {
+    assert.match(html, new RegExp(`<option>${regionalSpec}</option>`));
+  }
+  assert.match(html, /id="f-origin" name="origin"/);
   assert.doesNotMatch(html, /static-notice|Read-only view|Vue statique/);
   assert.doesNotMatch(html, /field\.disabled = true; \}\);\s+showApp/);
   assert.doesNotMatch(html, /await fetch\(url, \{ credentials/);

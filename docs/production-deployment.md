@@ -40,7 +40,9 @@ current prices, region availability and storage charges before deploying.
    private-network access only and the pre-deploy command initializes it.
 2. Provide `BASE_URL` as the canonical public HTTPS origin (for example,
    `https://example.com`, without a path) and a unique `ADMIN_PASSWORD` of at
-   least 12 characters in Render. Never commit or share credentials. Render sets
+   least 12 characters in Render. For password reset by e-mail, also set
+   `ADMIN_EMAIL`, `RESEND_API_KEY` and, once your domain is verified in Resend,
+   `RESEND_FROM`. Never commit or share credentials. Render sets
    `PORT` and supplies the internal `DATABASE_URL` automatically.
 3. Add the custom domain in Render. Configure the Cloudflare DNS records as
    shown in Render's Cloudflare DNS instructions, initially DNS-only. After

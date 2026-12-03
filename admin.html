@@ -37,7 +37,7 @@
     td img{width:84px;height:56px;object-fit:cover;border-radius:4px}
     .pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;background:#e8f0e7;color:var(--green)}.pill.reserved{background:#fff3d6;color:#8a5a00}.pill.sold,.pill.pending{background:#eee;color:#555}
     .switch{display:flex;align-items:center;gap:10px;font-weight:600}.switch input{width:auto}
-    #login{flex-shrink:0;width:calc(100% - 32px);max-width:380px;margin:80px auto}.hidden{display:none!important}
+    #login,#reset-form{flex-shrink:0;width:calc(100% - 32px);max-width:380px;margin:80px auto}.hidden{display:none!important}
     .previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.previews img{width:90px;height:60px;object-fit:cover;border-radius:4px}
     .dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.dashboard-head h2{margin:0}
     .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:16px;border:1px solid var(--line);border-radius:4px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font:800 28px Manrope,sans-serif;margin-top:8px}.stat small{color:var(--muted);font-size:11px}
@@ -162,8 +162,19 @@
     <h2>Connexion</h2>
     <label for="password">Mot de passe</label>
     <input id="password" type="password" autocomplete="current-password" required>
-    <div class="actions"><button type="submit">Se connecter</button></div>
+    <label class="switch remember-login"><input type="checkbox" id="remember-login"> Rester connecté (1 semaine)</label>
+    <div class="actions"><button type="submit">Se connecter</button><button class="light" type="button" id="forgot-password">Mot de passe oublié ?</button></div>
     <p class="msg error" id="login-msg"></p>
+  </form>
+
+  <form class="card hidden" id="reset-form">
+    <h2>Nouveau mot de passe</h2>
+    <label for="new-password">Nouveau mot de passe (12 caractères minimum)</label>
+    <input id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+    <label for="new-password-confirm">Confirmer le mot de passe</label>
+    <input id="new-password-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+    <div class="actions"><button type="submit">Enregistrer le mot de passe</button></div>
+    <p class="msg error" id="reset-msg"></p>
   </form>
 
   <main id="app" class="hidden admin-shell">
@@ -221,7 +232,7 @@
       <div class="dash-breakdowns">
         <section class="dash-panel"><div class="dash-panel-head"><h3>Par marque</h3></div><ul class="dash-bars" id="brand-list"></ul><p class="dash-hint">Cliquer sur une marque pour filtrer les véhicules</p></section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>Motorisation</h3></div><ul class="dash-bars" id="dash-fuel"></ul></section>
-        <section class="dash-panel"><div class="dash-panel-head"><h3>Provenance</h3></div><ul class="dash-bars" id="dash-origin"></ul></section>
+        <section class="dash-panel"><div class="dash-panel-head"><h3>Localisation</h3></div><ul class="dash-bars" id="dash-origin"></ul></section>
         <section class="dash-panel"><div class="dash-panel-head"><h3>Neuf ou occasion</h3></div><ul class="dash-bars" id="dash-kind"></ul><div class="dash-range"><span>Gamme de prix</span><b id="dash-price-range">—</b></div></section>
       </div>
     </section>
@@ -262,15 +273,16 @@
           <small class="field-hint" id="color-help">Choisissez une couleur ou saisissez une teinte personnalisée.</small>
         </div>
         <div><label for="f-fuel">Motorisation</label><select id="f-fuel" name="fuel"><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option></select></div>
-        <div><label for="f-origin">Provenance</label><select id="f-origin" name="origin"><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option></select></div>
+        <div><label for="f-carOrigin">Regional specs :</label><select id="f-carOrigin" name="carOrigin"><option value="">Select regional specs</option><option>GCC</option><option>Chinese</option><option>American</option><option>Canadian</option><option>European</option><option>Japanese</option><option>Korean</option><option>Other</option></select></div>
+        <div><label for="f-origin">Localisation du véhicule</label><select id="f-origin" name="origin"><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option><option value="Corée">Corée</option></select></div>
         <div><label for="f-kind">État</label><select id="f-kind" name="kind"><option value="occasion">Occasion</option><option value="neuf">Neuf</option></select></div>
         <div><label for="f-status">Statut</label><select id="f-status" name="status"><option value="available">Disponible</option><option value="reserved">Réservé</option><option value="sold">Vendu</option></select><small class="field-hint">Choisissez la disponibilité affichée au catalogue.</small></div>
         </div>
       </fieldset>
       <fieldset class="form-block">
         <legend><span class="step-number">3</span> Photos de l’annonce</legend>
-        <div class="photo-heading"><p class="help" id="photo-help">La première photo sert de photo principale.</p><span class="photo-count"><b id="photo-count">0</b> / 10</span></div>
-        <label class="photo-dropzone editor-only" id="photo-dropzone" for="f-photos"><b>Choisir ou déposer des photos</b><span>JPG, PNG ou WebP · 8 Mo par photo · 10 photos maximum</span><input id="f-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help photo-error"></label>
+        <div class="photo-heading"><p class="help" id="photo-help">La première photo sert de photo principale.</p><span class="photo-count"><b id="photo-count">0</b> / 25</span></div>
+        <label class="photo-dropzone editor-only" id="photo-dropzone" for="f-photos"><b>Choisir ou déposer des photos</b><span>JPG, PNG ou WebP · 8 Mo par photo · 25 photos maximum</span><input id="f-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help photo-error"></label>
         <p class="msg error" id="photo-error" role="alert"></p>
         <div class="previews" id="previews"></div>
         <button class="light editor-only hidden" type="button" id="reset-photos">Annuler la sélection de photos</button>
@@ -292,7 +304,7 @@
         <select id="car-filter-brand" aria-label="Marque"><option value="">Toutes les marques</option></select>
         <select id="car-filter-status" aria-label="Statut"><option value="">Tous les statuts</option><option value="available">Disponible</option><option value="reserved">Réservé</option><option value="sold">Vendu</option></select>
         <select id="car-filter-kind" aria-label="État"><option value="">Neuf & occasion</option><option value="neuf">Neuf</option><option value="occasion">Occasion</option></select>
-        <select id="car-filter-origin" aria-label="Provenance"><option value="">Toutes les provenances</option><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option></select>
+        <select id="car-filter-origin" aria-label="Localisation"><option value="">Toutes les localisations</option><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option><option value="Corée">Corée</option></select>
         <select id="car-filter-fuel" aria-label="Motorisation"><option value="">Toutes les motorisations</option><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option></select>
         <select id="car-sort" aria-label="Trier"><option value="">Ordre d’ajout</option><option value="price-asc">Prix croissant</option><option value="price-desc">Prix décroissant</option><option value="year-desc">Année (récent)</option><option value="name">Nom (A → Z)</option></select>
       </div>
@@ -469,8 +481,7 @@
     </section>
 
     <section class="card" id="reservations-section">
-      <div class="section-heading"><h2>Réservations (acomptes)</h2><button class="light" type="button" id="toggle-demo-reservations">Afficher les données démo</button></div>
-      <p class="demo-note">Les réservations démo sont fictives et ne sont jamais enregistrées.</p>
+      <div class="section-heading"><h2>Réservations (acomptes)</h2></div>
       <div class="table-wrap"><table><thead><tr><th>Date</th><th>Véhicule</th><th>Client</th><th>Montant</th><th>Paiement</th><th>Statut</th></tr></thead><tbody id="resa-list"></tbody></table></div>
     </section>
     </div>
@@ -506,7 +517,6 @@
     let appointments = [];
     let reservations = [];
     let carBrandFilter = '';
-    let showDemoReservations = false;
     let editingId = null;
     let highlightedCarId = null;
     const adminReadOnly = false;
@@ -560,10 +570,30 @@
 
     $('login').addEventListener('submit', async event => {
       event.preventDefault();
-      try { await api('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('password').value }) }); $('password').value = ''; showApp(); }
+      try { await api('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('password').value, remember: $('remember-login').checked }) }); $('password').value = ''; showApp(); }
       catch (error) { $('login-msg').textContent = error.message; }
     });
     $('logout').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST' }); showLogin(); });
+    const resetToken = (location.hash.match(/^#reset=([a-f0-9]{64})$/) || [])[1];
+    function showResetForm() { $('reset-form').classList.remove('hidden'); $('login').classList.add('hidden'); $('app').classList.add('hidden'); $('logout').classList.add('hidden'); $('new-password').focus(); }
+    $('forgot-password').addEventListener('click', async () => {
+      $('forgot-password').disabled = true;
+      try { await api('/api/admin/password-reset', { method: 'POST' }); message('login-msg', 'E-mail de réinitialisation envoyé. Le lien est valable 30 minutes.', true); }
+      catch (error) { message('login-msg', error.message, false); }
+      finally { $('forgot-password').disabled = false; }
+    });
+    $('reset-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if ($('new-password').value !== $('new-password-confirm').value) return message('reset-msg', 'Les deux mots de passe ne correspondent pas.', false);
+      try {
+        await api('/api/admin/password-reset/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: resetToken, password: $('new-password').value }) });
+        $('new-password').value = $('new-password-confirm').value = '';
+        history.replaceState(history.state, '', location.pathname + location.search);
+        $('reset-form').classList.add('hidden');
+        showLogin();
+        message('login-msg', 'Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.', true);
+      } catch (error) { message('reset-msg', error.message, false); }
+    });
     const sidebar = $('admin-sidebar');
     const sidebarToggle = $('sidebar-menu-toggle');
     const mobileSidebar = window.matchMedia('(max-width: 760px)');
@@ -727,7 +757,7 @@
         if (filters.origin && car.origin !== filters.origin) return false;
         if (filters.fuel && car.fuel !== filters.fuel) return false;
         if (!terms.length) return true;
-        const haystack = normalizeSearch([car.name, car.brand, car.trim, car.year, car.id, car.fuel, car.origin === 'Dubaï' ? 'Dubaï Émirats arabes unis' : car.origin].join(' '));
+        const haystack = normalizeSearch([car.name, car.brand, car.trim, car.year, car.id, car.fuel, car.carOrigin, car.origin === 'Dubaï' ? 'Dubaï Émirats arabes unis' : car.origin].join(' '));
         return terms.every(term => haystack.includes(term));
       });
       const byNumber = key => (a, b) => (Number(a[key]) || 0) - (Number(b[key]) || 0);
@@ -778,14 +808,7 @@
     }
 
     function renderReservations() {
-      const demoRows = showDemoReservations ? [
-        { carName: 'Mercedes-Benz Classe C', name: 'Sarah Ben Ali', email: 'sarah.demo@example.com', phone: '+971 50 000 0001', amount: 500, currency: 'EUR', provider: 'stripe', status: 'paid', createdAt: new Date(Date.now() - 2 * 86400000).toISOString(), demo: true },
-        { carName: 'BMW Série 3', name: 'Youssef Martin', email: 'youssef.demo@example.com', phone: '+216 20 000 002', amount: 500, currency: 'EUR', provider: 'mamo', status: 'pending', createdAt: new Date(Date.now() - 86400000).toISOString(), demo: true },
-        { carName: 'Porsche 911', name: 'Amira Haddad', email: 'amira.demo@example.com', phone: '+971 50 000 0003', amount: 500, currency: 'EUR', provider: 'stripe', status: 'failed', createdAt: new Date(Date.now() - 3600000).toISOString(), demo: true }
-      ] : [];
-      const rows = [...reservations, ...demoRows];
-      $('resa-list').innerHTML = rows.map(item => `<tr><td>${new Date(item.createdAt).toLocaleString('fr-FR')}</td><td>${esc(item.carName)}${item.demo ? ' <span class="pill demo">Démo</span>' : ''}</td><td><strong>${esc(item.name)}</strong><br><small>${esc(item.email)} ${esc(item.phone)}</small></td><td>${esc(item.amount)} ${esc(item.currency)}</td><td>${item.provider === 'stripe' ? 'Stripe' : 'Mamo Pay'}</td><td><span class="pill ${esc(item.status)}">${statusLabel[item.status] || (item.status === 'failed' ? 'Échec' : esc(item.status))}</span></td></tr>`).join('') || '<tr><td colspan="6">Aucune réservation pour le moment.</td></tr>';
-      $('toggle-demo-reservations').textContent = showDemoReservations ? 'Masquer les données démo' : 'Afficher les données démo';
+      $('resa-list').innerHTML = reservations.map(item => `<tr><td>${new Date(item.createdAt).toLocaleString('fr-FR')}</td><td>${esc(item.carName)}</td><td><strong>${esc(item.name)}</strong><br><small>${esc(item.email)} ${esc(item.phone)}</small></td><td>${esc(item.amount)} ${esc(item.currency)}</td><td>${item.provider === 'stripe' ? 'Stripe' : 'Mamo Pay'}</td><td><span class="pill ${esc(item.status)}">${statusLabel[item.status] || (item.status === 'failed' ? 'Échec' : esc(item.status))}</span></td></tr>`).join('') || '<tr><td colspan="6">Aucune réservation pour le moment.</td></tr>';
     }
 
     function initializeCollapsiblePanels() {
@@ -864,7 +887,6 @@
       message('car-msg', 'Légende copiée. Ajoutez la photo dans Instagram pour publier.', true);
     }
 
-    $('toggle-demo-reservations').addEventListener('click', () => { showDemoReservations = !showDemoReservations; renderReservations(); });
 
     $('refresh-dashboard').addEventListener('click', () => loadAll().catch(error => alert(error.message)));
     $('brand-list').addEventListener('click', event => {
@@ -1047,7 +1069,7 @@
       $('vehicle-preview-media').innerHTML = source ? `<img src="${esc(source)}" alt="${esc($('f-name').value || 'Aperçu de l’annonce')}">` : '<span>Ajoutez vos photos</span>';
       $('vehicle-preview-name').textContent = $('f-name').value || 'Nom du véhicule';
       $('vehicle-preview-trim').textContent = $('f-trim').value;
-      const specs = [$('f-year').value, $('f-fuel').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`);
+      const specs = [$('f-year').value, $('f-fuel').value, $('f-carOrigin').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`);
       const color = $('f-color').value.trim();
       if (color) specs.push(colorMarkup(color));
       updateColorSwatch();
@@ -1067,7 +1089,7 @@
       if (adminReadOnly) return;
       const incoming = Array.from(files);
       let error = '';
-      if (selectedPhotos.length + incoming.length > 10) error = 'Vous pouvez ajouter 10 photos maximum.';
+      if (selectedPhotos.length + incoming.length > 25) error = 'Vous pouvez ajouter 25 photos maximum.';
       else if (incoming.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) error = 'Choisissez des images JPG, PNG ou WebP.';
       else if (incoming.some(file => file.size > 8 * 1024 * 1024)) error = 'Chaque photo doit peser au maximum 8 Mo.';
       $('f-photos').value = '';
@@ -1146,7 +1168,7 @@
         clearSelectedPhotos();
         currentPhotoUrls = (car.images?.length ? car.images : [car.image]).filter(Boolean).map(imgUrl);
         editingId = editId;
-        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'color', 'price', 'fuel', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
+        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'color', 'price', 'fuel', 'carOrigin', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
         $('form-title').textContent = 'Modifier : ' + car.name; $('submit-car').textContent = 'Enregistrer les modifications';
         $('photo-help').textContent = 'Laissez vide pour conserver les photos actuelles. De nouvelles photos remplacent les anciennes.';
         $('photo-error').textContent = '';
@@ -1568,7 +1590,7 @@
     updateCarPreview();
     initializeCollapsiblePanels();
     showAdminPage(new URLSearchParams(location.search).get('section'));
-    api('/api/admin/me').then(showApp).catch(showLogin);
+    if (resetToken) showResetForm(); else api('/api/admin/me').then(showApp).catch(showLogin);
   </script>
 </body>
 </html>

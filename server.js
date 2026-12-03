@@ -15,6 +15,9 @@ const { storageFromEnvironment, IMAGE_NAME_RE, uploadNameFromUrl } = require('./
 const PORT = Number(process.env.PORT || 3000);
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim();
+const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
+const RESEND_FROM = process.env.RESEND_FROM || 'Prime Cars <onboarding@resend.dev>';
 const DEPOSIT_AMOUNT = Number(process.env.DEPOSIT_AMOUNT) || 500;
 const DEPOSIT_CURRENCY = (process.env.DEPOSIT_CURRENCY || 'EUR').toUpperCase();
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
@@ -126,6 +129,7 @@ app.get('/uploads/:name', async (req, res) => {
 const sessions = new Map();
 const loginAttempts = new Map();
 const SESSION_MS = 8 * 60 * 60 * 1000;
+const REMEMBER_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const sha = value => crypto.createHash('sha256').update(String(value)).digest();
 const cookieSecure = BASE_URL.startsWith('https://');
 
@@ -140,12 +144,29 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-app.post('/api/admin/login', (req, res) => {
-  if (ADMIN_PASSWORD.length < 12) return res.status(503).json({ error: 'ADMIN_PASSWORD non configuré sur le serveur.' });
+// A password chosen through the e-mail reset (scrypt hash in admin-auth.json) replaces ADMIN_PASSWORD.
+const scrypt = (password, salt) => new Promise((resolve, reject) =>
+  crypto.scrypt(password, salt, 64, (error, key) => error ? reject(error) : resolve(key)));
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  return `scrypt:${salt.toString('hex')}:${(await scrypt(password, salt)).toString('hex')}`;
+}
+async function adminPasswordMatches(password, auth) {
+  if (typeof password !== 'string') return false;
+  if (auth.passwordHash) {
+    const [, salt, hash] = auth.passwordHash.split(':');
+    return crypto.timingSafeEqual(await scrypt(password, Buffer.from(salt, 'hex')), Buffer.from(hash, 'hex'));
+  }
+  return crypto.timingSafeEqual(sha(password), sha(ADMIN_PASSWORD));
+}
+
+app.post('/api/admin/login', async (req, res) => {
+  const auth = await readJson('admin-auth.json');
+  if (!auth.passwordHash && ADMIN_PASSWORD.length < 12) return res.status(503).json({ error: 'ADMIN_PASSWORD non configuré sur le serveur.' });
   const ip = req.ip;
   const attempt = loginAttempts.get(ip) || { count: 0, until: 0 };
   if (attempt.until > Date.now()) return res.status(429).json({ error: 'Trop de tentatives. Réessayez dans 15 minutes.' });
-  if (!crypto.timingSafeEqual(sha(req.body?.password || ''), sha(ADMIN_PASSWORD))) {
+  if (!(await adminPasswordMatches(req.body?.password || '', auth))) {
     attempt.count += 1;
     if (attempt.count >= 5) { attempt.until = Date.now() + 15 * 60 * 1000; attempt.count = 0; }
     loginAttempts.set(ip, attempt);
@@ -153,8 +174,9 @@ app.post('/api/admin/login', (req, res) => {
   }
   loginAttempts.delete(ip);
   const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, Date.now() + SESSION_MS);
-  res.set('Set-Cookie', `admin_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}${cookieSecure ? '; Secure' : ''}`);
+  const duration = req.body?.remember === true ? REMEMBER_SESSION_MS : SESSION_MS;
+  sessions.set(token, Date.now() + duration);
+  res.set('Set-Cookie', `admin_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${duration / 1000}${cookieSecure ? '; Secure' : ''}`);
   res.json({ ok: true });
 });
 app.post('/api/admin/logout', (req, res) => {
@@ -164,7 +186,60 @@ app.post('/api/admin/logout', (req, res) => {
 });
 app.get('/api/admin/me', requireAdmin, (req, res) => res.json({ ok: true }));
 
+const RESET_MS = 30 * 60 * 1000;
+let lastResetRequest = 0;
+async function sendResetEmail(link) {
+  const response = await fetch(RESEND_API_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to: [ADMIN_EMAIL],
+      subject: 'Réinitialisation du mot de passe — Prime Cars',
+      text: `Pour choisir un nouveau mot de passe pour l’espace admin Prime Cars, ouvrez ce lien (valable 30 minutes) :\n\n${link}\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.`,
+      html: `<p>Pour choisir un nouveau mot de passe pour l’espace admin Prime Cars, cliquez sur le lien ci-dessous (valable 30 minutes) :</p><p><a href="${link}">Réinitialiser le mot de passe</a></p><p>Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.</p>`
+    }),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error(`Resend a refusé l’envoi (HTTP ${response.status}).`);
+}
+app.post('/api/admin/password-reset', async (req, res) => {
+  if (!ADMIN_EMAIL || !process.env.RESEND_API_KEY) return res.status(503).json({ error: 'Réinitialisation par e-mail non configurée sur le serveur.' });
+  if (Date.now() - lastResetRequest < 60 * 1000) return res.status(429).json({ error: 'Un e-mail vient d’être envoyé. Réessayez dans une minute.' });
+  lastResetRequest = Date.now();
+  const token = crypto.randomBytes(32).toString('hex');
+  await storage.change(['admin-auth.json'], documents => {
+    Object.assign(documents['admin-auth.json'], { resetTokenHash: sha(token).toString('hex'), resetExpires: Date.now() + RESET_MS });
+  });
+  try {
+    await sendResetEmail(`${BASE_URL}/allani#reset=${token}`);
+  } catch (error) {
+    console.error('Envoi de l’e-mail de réinitialisation impossible :', error.message);
+    return res.status(502).json({ error: 'Envoi de l’e-mail impossible. Réessayez plus tard.' });
+  }
+  res.json({ ok: true });
+});
+app.post('/api/admin/password-reset/confirm', async (req, res) => {
+  const { token, password } = req.body || {};
+  if (typeof password !== 'string' || password.length < 12 || password.length > 200) return res.status(400).json({ error: 'Le mot de passe doit contenir entre 12 et 200 caractères.' });
+  const invalid = () => res.status(400).json({ error: 'Lien de réinitialisation invalide ou expiré.' });
+  if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return invalid();
+  const passwordHash = await hashPassword(password);
+  const changed = await storage.change(['admin-auth.json'], documents => {
+    const auth = documents['admin-auth.json'];
+    const valid = typeof auth.resetTokenHash === 'string' && auth.resetExpires > Date.now()
+      && crypto.timingSafeEqual(Buffer.from(auth.resetTokenHash, 'hex'), sha(token));
+    if (!valid) return false;
+    documents['admin-auth.json'] = { passwordHash, passwordChangedAt: new Date().toISOString() };
+    return true;
+  });
+  if (!changed) return invalid();
+  sessions.clear();
+  res.json({ ok: true });
+});
+
 // ---------- Véhicules ----------
+const MAX_CAR_PHOTOS = 25;
 const IMAGE_TYPES = {
   'image/jpeg': { ext: '.jpg', check: b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   'image/png': { ext: '.png', check: b => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
@@ -172,7 +247,7 @@ const IMAGE_TYPES = {
 };
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024, files: 10 },
+  limits: { fileSize: 8 * 1024 * 1024, files: MAX_CAR_PHOTOS },
   fileFilter: (req, file, cb) => cb(null, Boolean(IMAGE_TYPES[file.mimetype]))
 });
 const wallpaperUpload = multer({
@@ -222,7 +297,8 @@ function unusedImages(cars, urls, wallpaperImage) {
 }
 
 const FUELS = ['Essence', 'Diesel', 'Hybride', 'Électrique'];
-const ORIGINS = ['France', 'Dubaï'];
+const ORIGINS = ['France', 'Dubaï', 'Corée'];
+const REGIONAL_SPECS = ['GCC', 'Chinese', 'American', 'Canadian', 'European', 'Japanese', 'Korean', 'Other'];
 const KINDS = ['neuf', 'occasion'];
 const STATUSES = ['available', 'reserved', 'sold'];
 const text = (value, max = 80) => String(value ?? '').trim().slice(0, max);
@@ -238,11 +314,15 @@ function validateCar(body) {
     if (typeof body.color !== 'string' || body.color.trim().length > 40) errors.push('Couleur invalide (40 caractères maximum).');
     else car.color = body.color.trim();
   }
+  if (body.carOrigin !== undefined) {
+    if (typeof body.carOrigin !== 'string' || (body.carOrigin !== '' && !REGIONAL_SPECS.includes(body.carOrigin))) errors.push('Spécification régionale invalide.');
+    else car.carOrigin = body.carOrigin;
+  }
   if (!car.brand || !car.name) errors.push('Marque et modèle obligatoires.');
   if (!Number.isInteger(car.year) || car.year < 1950 || car.year > 2100) errors.push('Année invalide.');
   if (!Number.isFinite(car.price) || car.price <= 0) errors.push('Prix invalide.');
   if (!FUELS.includes(car.fuel)) errors.push('Motorisation invalide.');
-  if (!ORIGINS.includes(car.origin)) errors.push('Provenance invalide.');
+  if (!ORIGINS.includes(car.origin)) errors.push('Localisation invalide.');
   if (!KINDS.includes(car.kind)) errors.push('État invalide.');
   if (!STATUSES.includes(car.status)) errors.push('Statut invalide.');
   return { car, errors };
@@ -251,7 +331,7 @@ const slug = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 
 app.get('/api/cars', async (req, res) => res.json(await readJson('cars.json')));
 
-app.post('/api/admin/cars', requireAdmin, upload.array('photos', 10), async (req, res) => {
+app.post('/api/admin/cars', requireAdmin, upload.array('photos', MAX_CAR_PHOTOS), async (req, res) => {
   const { car, errors } = validateCar(req.body);
   if (errors.length) return res.status(400).json({ error: errors.join(' ') });
   if (!req.files?.length) return res.status(400).json({ error: 'Ajoutez au moins une photo.' });
@@ -267,7 +347,7 @@ app.post('/api/admin/cars', requireAdmin, upload.array('photos', 10), async (req
   res.status(201).json(car);
 });
 
-app.put('/api/admin/cars/:id', requireAdmin, upload.array('photos', 10), async (req, res) => {
+app.put('/api/admin/cars/:id', requireAdmin, upload.array('photos', MAX_CAR_PHOTOS), async (req, res) => {
   if (!(await readJson('cars.json')).some(car => car.id === req.params.id)) return res.status(404).json({ error: 'Véhicule introuvable.' });
   const { car, errors } = validateCar(req.body);
   if (errors.length) return res.status(400).json({ error: errors.join(' ') });

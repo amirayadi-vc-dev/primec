@@ -38,7 +38,20 @@
     'Tous les budgets': ['Any budget', 'كل الميزانيات'],
     'Provenance': ['Origin', 'المصدر'],
     'Toutes les origines': ['All origins', 'كل المصادر'],
+    'Localisation': ['Location', 'الموقع'],
+    'Toutes les localisations': ['All locations', 'كل المواقع'],
+    'Regional specs :': ['Regional specs :', 'المواصفات الإقليمية'],
+    'Select regional specs': ['Select regional specs', 'اختر المواصفات الإقليمية'],
+    'GCC': ['GCC', 'مواصفات خليجية'],
+    'Chinese': ['Chinese', 'صينية'],
+    'American': ['American', 'أمريكية'],
+    'Canadian': ['Canadian', 'كندية'],
+    'European': ['European', 'أوروبية'],
+    'Japanese': ['Japanese', 'يابانية'],
+    'Korean': ['Korean', 'كورية'],
+    'Other': ['Other', 'أخرى'],
     'France': ['France', 'فرنسا'],
+    'Corée': ['Korea', 'كوريا'],
     'Dubaï': ['United Arab Emirates', 'الإمارات العربية المتحدة'],
     'Tunis': ['Tunis', 'تونس'],
     'Rechercher': ['Search', 'بحث'],
@@ -188,6 +201,7 @@
     'Dossier documenté': ['Documented file', 'ملف موثّق'],
     'Transport organisé': ['Shipping arranged', 'نقل منظّم'],
     'Véhicule situé en France': ['Vehicle located in France', 'السيارة موجودة في فرنسا'],
+    'Véhicule situé en Corée': ['Vehicle located in Korea', 'السيارة موجودة في كوريا'],
     'Véhicule situé à Dubaï': ['Vehicle located in the United Arab Emirates', 'السيارة موجودة في الإمارات العربية المتحدة'],
     "Prix indicatif du véhicule, hors transport, taxes et formalités d'importation.": ['Indicative vehicle price, excluding shipping, taxes and import formalities.', 'سعر تقديري للسيارة، دون النقل والضرائب وإجراءات الاستيراد.'],
     'État': ['Condition', 'الحالة'],
@@ -296,35 +310,65 @@
     'Blanc cassé': ['Off-white', 'أبيض مائل للصفرة', '#e9e3d2'],
     'Noir': ['Black', 'أسود', '#171719'],
     'Noir métallisé': ['Metallic black', 'أسود معدني', '#383b40'],
-    'Gris': ['Grey', 'رمادي', '#888c90'],
-    'Gris clair': ['Light grey', 'رمادي فاتح', '#c4c6c8'],
-    'Gris foncé': ['Dark grey', 'رمادي داكن', '#51565b'],
-    'Gris métallisé': ['Metallic grey', 'رمادي معدني', '#9da2a8'],
-    'Gris anthracite': ['Anthracite grey', 'رمادي فحمي', '#383d42'],
-    'Argenté': ['Silver', 'فضي', '#c0c5cb'],
+    'Gris': ['Grey', 'رمادي', '#888c90', 'Gray'],
+    'Gris clair': ['Light grey', 'رمادي فاتح', '#c4c6c8', 'Light gray'],
+    'Gris foncé': ['Dark grey', 'رمادي داكن', '#51565b', 'Dark gray'],
+    'Gris métallisé': ['Metallic grey', 'رمادي معدني', '#9da2a8', 'Metallic gray'],
+    'Gris anthracite': ['Anthracite grey', 'رمادي فحمي', '#383d42', 'Anthracite gray', 'Charcoal'],
+    'Gris ardoise': ['Slate grey', 'رمادي أردوازي', '#69737b', 'Slate gray'],
+    'Gris platine': ['Platinum grey', 'رمادي بلاتيني', '#afb3b6', 'Platinum gray'],
+    'Argenté': ['Silver', 'فضي', '#c0c5cb', 'Argent'],
     'Bleu': ['Blue', 'أزرق', '#285caa'],
     'Bleu clair': ['Light blue', 'أزرق فاتح', '#87b9dc'],
+    'Bleu ciel': ['Sky blue', 'أزرق سماوي', '#8cc9e7'],
+    'Bleu foncé': ['Dark blue', 'أزرق داكن', '#203d72'],
     'Bleu marine': ['Navy blue', 'أزرق كحلي', '#17345e'],
+    'Bleu nuit': ['Midnight blue', 'أزرق ليلي', '#192c4b'],
+    'Bleu électrique': ['Electric blue', 'أزرق كهربائي', '#1676d2'],
+    'Bleu pétrole': ['Petrol blue', 'أزرق بترولي', '#1c5f6b'],
     'Bleu métallisé': ['Metallic blue', 'أزرق معدني', '#386e9f'],
     'Rouge': ['Red', 'أحمر', '#c91e2b'],
+    'Rouge foncé': ['Dark red', 'أحمر داكن', '#8b2028'],
+    'Rouge brique': ['Brick red', 'أحمر قرميدي', '#aa4d3b'],
     'Rouge métallisé': ['Metallic red', 'أحمر معدني', '#a42a36'],
-    'Bordeaux': ['Burgundy', 'عنابي', '#721e35'],
+    'Bordeaux': ['Burgundy', 'عنابي', '#721e35', 'Maroon'],
     'Vert': ['Green', 'أخضر', '#35804b'],
+    'Vert clair': ['Light green', 'أخضر فاتح', '#85b779'],
+    'Vert foncé': ['Dark green', 'أخضر داكن', '#205b3b'],
+    'Vert forêt': ['Forest green', 'أخضر غابي', '#285f43'],
+    'Vert menthe': ['Mint green', 'أخضر نعناعي', '#83c4a0'],
     'Vert olive': ['Olive green', 'أخضر زيتوني', '#737e45'],
     'Vert métallisé': ['Metallic green', 'أخضر معدني', '#467764'],
+    'Kaki': ['Khaki', 'كاكي', '#77765a'],
     'Jaune': ['Yellow', 'أصفر', '#e9c72f'],
+    'Jaune citron': ['Lemon yellow', 'أصفر ليموني', '#f1df48'],
     'Orange': ['Orange', 'برتقالي', '#ed8127'],
-    'Marron': ['Brown', 'بني', '#79513b'],
+    'Marron': ['Brown', 'بني', '#79513b', 'Brun'],
+    'Marron clair': ['Light brown', 'بني فاتح', '#a77859'],
+    'Marron foncé': ['Dark brown', 'بني داكن', '#503929'],
+    'Chocolat': ['Chocolate', 'بني شوكولاتة', '#614338'],
+    'Caramel': ['Caramel', 'كراميل', '#b78051'],
     'Beige': ['Beige', 'بيج', '#c8b79c'],
+    'Sable': ['Sand', 'رملي', '#d5c09b'],
+    'Champagne': ['Champagne', 'شامبانيا', '#dfc5a1'],
     'Crème': ['Cream', 'كريمي', '#f2e6c6'],
     'Ivoire': ['Ivory', 'عاجي', '#eee6d4'],
     'Or': ['Gold', 'ذهبي', '#c69f40'],
+    'Or rose': ['Rose gold', 'ذهب وردي', '#c99789'],
     'Bronze': ['Bronze', 'برونزي', '#a87948'],
     'Cuivre': ['Copper', 'نحاسي', '#b86d45'],
     'Rose': ['Pink', 'وردي', '#db8eac'],
+    'Rose clair': ['Light pink', 'وردي فاتح', '#ecc1ce'],
+    'Fuchsia': ['Fuchsia', 'فوشيا', '#c6378b'],
     'Violet': ['Purple', 'بنفسجي', '#805398'],
+    'Lilas': ['Lilac', 'أرجواني فاتح', '#c6aed3'],
+    'Lavande': ['Lavender', 'خزامي', '#ad9ac5'],
+    'Prune': ['Plum', 'برقوقي', '#633d63'],
+    'Aubergine': ['Aubergine', 'باذنجاني', '#614163'],
+    'Indigo': ['Indigo', 'نيلي', '#4d548c'],
     'Turquoise': ['Turquoise', 'فيروزي', '#40a9a4'],
-    'Multicolore': ['Multicolour', 'متعدد الألوان', 'linear-gradient(135deg,#d73535,#efc83e,#3ca76b,#317bd0)']
+    'Cyan': ['Cyan', 'سماوي', '#38b8c5'],
+    'Multicolore': ['Multicolour', 'متعدد الألوان', 'linear-gradient(135deg,#d73535,#efc83e,#3ca76b,#317bd0)', 'Multicolor']
   };
   Object.assign(DICT, Object.fromEntries(Object.entries(VEHICLE_COLORS).map(([french, [english, arabic]]) => [french, [english, arabic]])));
 
@@ -363,8 +407,8 @@
 
   const norm = value => value.replace(/\s+/g, ' ').trim();
   const dict = new Map(Object.entries(DICT).map(([fr, translations]) => [norm(fr), translations]));
-  const colorNames = new Map(Object.entries(VEHICLE_COLORS).flatMap(([french, [english, arabic]]) =>
-    [french, english, arabic].map(value => [norm(value).toLowerCase(), french])));
+  const colorNames = new Map(Object.entries(VEHICLE_COLORS).flatMap(([french, [english, arabic, swatch, ...aliases]]) =>
+    [french, english, arabic, ...aliases].map(value => [norm(value).toLowerCase(), french])));
   window.vehicleColorSwatch = value => {
     const french = typeof value === 'string' && colorNames.get(norm(value).toLowerCase());
     return french ? VEHICLE_COLORS[french][2] : '';
@@ -402,14 +446,14 @@
   function updateColorSuggestions() {
     const list = document.getElementById('color-suggestions');
     if (!list) return;
-    list.replaceChildren(...Object.entries(VEHICLE_COLORS).map(([french, [english, arabic, color]], index) => {
+    list.replaceChildren(...Object.entries(VEHICLE_COLORS).map(([french, [english, arabic, color, ...aliases]], index) => {
       const option = document.createElement('div');
       option.id = `color-option-${index}`;
       option.className = 'color-option';
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', 'false');
       option.dataset.value = translate(french);
-      option.dataset.search = [french, english, arabic].join(' ');
+      option.dataset.search = [french, english, arabic, ...aliases].join(' ');
       const swatch = document.createElement('span');
       swatch.className = 'color-swatch';
       swatch.style.background = color;

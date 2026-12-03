@@ -327,7 +327,7 @@ function renderAdmin({ snapshot, i18n, logo }) {
     ['    <h2>Connexion</h2>\n    <label for="password">', '    <h2>Connexion</h2>\n    <p class="help" id="demo-login-notice">Démo uniquement : saisissez n’importe quel texte non vide, pas un vrai mot de passe. Cette page n’est pas protégée.</p>\n    <label for="password">'],
     ['<input id="password" type="password" autocomplete="current-password" required>', '<input id="password" type="password" autocomplete="off" aria-describedby="demo-login-notice" required>'],
     ["$('login').addEventListener('submit', async event => {", "$('login').addEventListener('submit', event => {"],
-    ["      try { await api('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('password').value }) }); $('password').value = ''; showApp(); }\n      catch (error) { $('login-msg').textContent = error.message; }", "      $('password').value = ''; showApp();"],
+    ["      try { await api('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('password').value, remember: $('remember-login').checked }) }); $('password').value = ''; showApp(); }\n      catch (error) { $('login-msg').textContent = error.message; }", "      $('password').value = ''; showApp();"],
     ["$('logout').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST' }); showLogin(); });", "$('logout').addEventListener('click', () => { showLogin(); });"],
     ["const imgUrl = src => /^\\/uploads\\//.test(src) ? src :", "const imgUrl = src => /^(blob:|data:image\\/|\\/uploads\\/)/.test(src) ? src :"],
     ["      if (!editingId && !selectedPhotos.length) {\n        $('photo-error').textContent = 'Ajoutez au moins une photo.';\n        $('f-photos').focus();\n        return;\n      }\n", ''],
@@ -343,7 +343,8 @@ function renderAdmin({ snapshot, i18n, logo }) {
     ['Régénérer avec les données actuelles', 'Simuler la génération'],
     ['<a class="sidebar-site-link" href="/"', '<a class="sidebar-site-link" href="../index.html"'],
     ['<a href="/?screen=vehicule&id=', '<a href="../index.html?screen=vehicule&id='],
-    ["    api('/api/admin/me').then(showApp).catch(showLogin);", '    showLogin();']] : []),
+    ["    if (resetToken) showResetForm(); else api('/api/admin/me').then(showApp).catch(showLogin);", '    showLogin();'],
+    ['<button class="light" type="button" id="forgot-password">Mot de passe oublié ?</button>', '<button class="light hidden" type="button" id="forgot-password">Mot de passe oublié ?</button>']] : []),
     ['</head>', `<style>
     ${isStatic ? '.share-actions { display: none !important; }' : ''}
     header { background: #050506; gap: 16px; }

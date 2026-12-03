@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const net = require('node:net');
+const http = require('node:http');
 const { spawn, spawnSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
@@ -42,6 +43,81 @@ test('production rejects unsafe configuration before opening a listener', () => 
   }
 });
 
+test('vehicle uploads accept 25 photos and reject a 26th', async t => {
+  const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'photo-limit-test-'));
+  let server;
+  t.after(async () => {
+    if (server && server.exitCode === null && server.signalCode === null) {
+      const exited = new Promise(resolve => server.once('exit', resolve));
+      server.kill();
+      await exited;
+    }
+    await fs.rm(fixture, { recursive: true, force: true });
+  });
+  const dataDir = path.join(fixture, 'data');
+  await fs.mkdir(dataDir);
+  await fs.writeFile(path.join(dataDir, 'cars.json'), '[]');
+  await fs.writeFile(path.join(dataDir, 'social.json'), JSON.stringify({ posts: [], live: { active: false } }));
+  const port = await unusedPort();
+  const base = `http://127.0.0.1:${port}`;
+  let output = '';
+  server = spawn(process.execPath, [path.join(root, 'server.js')], {
+    env: { ...process.env, NODE_ENV: 'test', PORT: String(port), ADMIN_PASSWORD: password, BASE_URL: base,
+      DATABASE_URL: '', DATABASE_URL_POOLED: '', DATABASE_SCHEMA: '', DATA_DIR: dataDir,
+      UPLOAD_DIR: path.join(fixture, 'uploads'), STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '',
+      MAMO_API_KEY: '', ADMIN_EMAIL: '', RESEND_API_KEY: '' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  server.stdout.on('data', chunk => { output += chunk; });
+  server.stderr.on('data', chunk => { output += chunk; });
+  const deadline = Date.now() + 10000;
+  while (true) {
+    if (server.exitCode !== null) throw new Error(`Test server exited: ${output}`);
+    try { if ((await fetch(`${base}/api/social`)).ok) break; }
+    catch (error) {
+      if (Date.now() > deadline) throw new Error(`Test server did not start: ${output}`, { cause: error });
+    }
+    if (Date.now() > deadline) throw new Error(`Test server did not start: ${output}`);
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  const login = await fetch(`${base}/api/admin/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const request = (url, options = {}) => fetch(base + url, {
+    ...options, headers: { ...options.headers, Cookie: cookie }
+  });
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=', 'base64');
+  const photosForm = count => {
+    const body = new FormData();
+    for (const [key, value] of Object.entries({
+      brand: 'Test', name: 'Test car', year: '2025', km: '1000', price: '12000',
+      fuel: 'Essence', origin: 'France', kind: 'occasion', status: 'available'
+    })) body.set(key, value);
+    for (let index = 0; index < count; index++) body.append('photos', new Blob([png], { type: 'image/png' }), `test-${index}.png`);
+    return body;
+  };
+  const create = await request('/api/admin/cars', { method: 'POST', body: photosForm(25) });
+  assert.equal(create.status, 201);
+  const car = await create.json();
+  assert.equal(car.images.length, 25);
+  assert.equal(car.image, car.images[0]);
+  const carUrl = `/api/admin/cars/${encodeURIComponent(car.id)}`;
+  const update = await request(carUrl, { method: 'PUT', body: photosForm(25) });
+  assert.equal(update.status, 200);
+  const updatedPhotos = (await update.json()).images;
+  assert.equal(updatedPhotos.length, 25);
+  const excessCreate = await request('/api/admin/cars', { method: 'POST', body: photosForm(26) });
+  assert.equal(excessCreate.status, 400);
+  assert.match((await excessCreate.json()).error, /Envoi des photos invalide/);
+  const excessUpdate = await request(carUrl, { method: 'PUT', body: photosForm(26) });
+  assert.equal(excessUpdate.status, 400);
+  assert.match((await excessUpdate.json()).error, /Envoi des photos invalide/);
+  const savedCar = (await (await fetch(`${base}/api/cars`)).json()).find(item => item.id === car.id);
+  assert.deepEqual(savedCar.images, updatedPhotos);
+});
+
 test('Node /allani is authenticated and editable; the static snapshot uses an isolated demo', async t => {
   const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'allani-admin-test-'));
   let server;
@@ -63,9 +139,21 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   await fs.writeFile(path.join(fixture, 'data', 'social.json'), JSON.stringify({ posts: [], live: { active: false } }));
   const port = await unusedPort();
   const base = `http://127.0.0.1:${port}`;
+  const sentEmails = [];
+  const resend = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      sentEmails.push({ authorization: req.headers.authorization, ...JSON.parse(body) });
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"id":"test"}');
+    });
+  });
+  await new Promise(resolve => resend.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => resend.close(resolve)));
   let output = '';
   server = spawn(process.execPath, [path.join(fixture, 'server.js')], {
     env: { ...process.env, NODE_ENV: 'test', PORT: String(port), ADMIN_PASSWORD: password, BASE_URL: base,
+      ADMIN_EMAIL: 'admin@example.com', RESEND_API_KEY: 're_test', RESEND_API_URL: `http://127.0.0.1:${resend.address().port}/emails`,
       DATABASE_URL: '', DATABASE_URL_POOLED: '', DATABASE_SCHEMA: '', DATA_DIR: '', UPLOAD_DIR: '',
       STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '', MAMO_API_KEY: '',
       NODE_PATH: [path.join(root, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) },
@@ -93,6 +181,11 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.match(html, /const adminReadOnly = false;/);
   assert.match(html, /api\('\/api\/admin\/me'\)\.then\(showApp\)\.catch\(showLogin\)/);
   assert.match(html, /id="f-photos"/);
+  assert.match(html, /<label for="f-carOrigin">Regional specs :<\/label><select id="f-carOrigin" name="carOrigin">/);
+  for (const regionalSpec of ['GCC', 'Chinese', 'American', 'Canadian', 'European', 'Japanese', 'Korean', 'Other']) {
+    assert.match(html, new RegExp(`<option>${regionalSpec}</option>`));
+  }
+  assert.match(html, /id="f-origin" name="origin"/);
   assert.doesNotMatch(html, /const snapshot = /);
   assert.doesNotMatch(html, /#logout, #car-form \.actions/);
   assert.match(html, /class="light hidden" id="logout"/);
@@ -136,6 +229,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
   });
   assert.equal(login.status, 200);
+  assert.match(login.headers.get('set-cookie'), /Max-Age=28800\b/);
   const cookie = login.headers.get('set-cookie').split(';')[0];
   const request = (url, options = {}) => fetch(base + url, {
     ...options, headers: { ...options.headers, Cookie: cookie }
@@ -148,6 +242,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   const form = new FormData();
   for (const [key, value] of Object.entries(carFields)) form.append(key, value);
   form.set('color', '  Noir métallisé  ');
+  form.set('carOrigin', 'GCC');
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=', 'base64');
   form.append('photos', new Blob([png], { type: 'image/png' }), 'test.png');
   const create = await request('/api/admin/cars', { method: 'POST', body: form });
@@ -155,15 +250,45 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   const car = await create.json();
   assert.equal(car.name, 'Test car');
   assert.equal(car.color, 'Noir métallisé');
+  assert.equal(car.carOrigin, 'GCC');
+  assert.equal(car.origin, 'France');
   assert.equal(car.images.length, 1);
   assert.equal((await fetch(base + car.image)).status, 200);
   const publicCar = (await (await fetch(`${base}/api/cars`)).json())[0];
   assert.equal(publicCar.id, car.id);
   assert.equal(publicCar.color, 'Noir métallisé');
+  assert.equal(publicCar.carOrigin, 'GCC');
 
   const carUpdate = new FormData();
   for (const [key, value] of Object.entries(carFields)) carUpdate.set(key, value);
   const updateCar = () => request(`/api/admin/cars/${encodeURIComponent(car.id)}`, { method: 'PUT', body: carUpdate });
+  carUpdate.set('origin', 'Corée');
+  const koreanUpdate = await updateCar();
+  assert.equal(koreanUpdate.status, 200);
+  assert.equal((await koreanUpdate.json()).origin, 'Corée');
+  assert.equal((await (await fetch(`${base}/api/cars`)).json())[0].origin, 'Corée');
+  carUpdate.set('carOrigin', 'American');
+  carUpdate.set('origin', 'Dubaï');
+  const originUpdate = await updateCar();
+  assert.equal(originUpdate.status, 200);
+  assert.equal((await originUpdate.json()).carOrigin, 'American');
+  carUpdate.delete('carOrigin');
+  const preservedOrigin = await (await updateCar()).json();
+  assert.equal(preservedOrigin.carOrigin, 'American');
+  assert.equal(preservedOrigin.origin, 'Dubaï');
+  carUpdate.set('origin', 'GCC');
+  const invalidLocation = await updateCar();
+  assert.equal(invalidLocation.status, 400);
+  assert.match((await invalidLocation.json()).error, /Localisation invalide/);
+  carUpdate.set('origin', 'Dubaï');
+  carUpdate.set('carOrigin', 'Américaine');
+  const invalidOrigin = await updateCar();
+  assert.equal(invalidOrigin.status, 400);
+  assert.match((await invalidOrigin.json()).error, /Spécification régionale invalide/);
+  assert.equal((await (await fetch(`${base}/api/cars`)).json())[0].carOrigin, 'American');
+  carUpdate.set('carOrigin', '');
+  assert.equal((await (await updateCar()).json()).carOrigin, '');
+  carUpdate.delete('carOrigin');
   carUpdate.set('color', '  Bleu polaire satiné  ');
   const coloredUpdate = await updateCar();
   assert.equal(coloredUpdate.status, 200);
@@ -185,6 +310,8 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal(legacyCreate.status, 201);
   const legacyCar = await legacyCreate.json();
   assert.equal(legacyCar.color, undefined);
+  assert.equal(legacyCar.carOrigin, undefined);
+  assert.equal(legacyCar.origin, 'France');
   assert.equal((await request(`/api/admin/cars/${encodeURIComponent(legacyCar.id)}`, { method: 'DELETE' })).status, 200);
 
   const social = await request('/api/admin/social', {
@@ -310,4 +437,31 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   const logout = await request('/api/admin/logout', { method: 'POST' });
   assert.equal(logout.status, 200);
   assert.equal((await request('/api/admin/me')).status, 401);
+
+  const signIn = (secret, remember) => fetch(`${base}/api/admin/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: secret, remember })
+  });
+  const remembered = await signIn(password, true);
+  assert.equal(remembered.status, 200);
+  assert.match(remembered.headers.get('set-cookie'), /Max-Age=604800\b/);
+  const rememberedCookie = remembered.headers.get('set-cookie').split(';')[0];
+
+  const confirmReset = (token, newPassword) => fetch(`${base}/api/admin/password-reset/confirm`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, password: newPassword })
+  });
+  assert.equal((await fetch(`${base}/api/admin/password-reset`, { method: 'POST' })).status, 200);
+  assert.equal((await fetch(`${base}/api/admin/password-reset`, { method: 'POST' })).status, 429);
+  assert.equal(sentEmails.length, 1);
+  assert.deepEqual(sentEmails[0].to, ['admin@example.com']);
+  assert.equal(sentEmails[0].authorization, 'Bearer re_test');
+  const token = sentEmails[0].text.match(/\/allani#reset=([a-f0-9]{64})/)[1];
+  assert.equal((await confirmReset('0'.repeat(64), 'another-new-password')).status, 400);
+  assert.equal((await confirmReset(token, 'too-short')).status, 400);
+  const newPassword = 'brand-new-admin-password';
+  assert.equal((await confirmReset(token, newPassword)).status, 200);
+  assert.equal((await confirmReset(token, 'yet-another-password')).status, 400);
+  assert.equal((await fetch(`${base}/api/admin/me`, { headers: { Cookie: rememberedCookie } })).status, 401);
+  assert.equal((await signIn(password)).status, 401);
+  assert.equal((await signIn(newPassword)).status, 200);
+  assert.doesNotMatch(await fs.readFile(path.join(fixture, 'data', 'admin-auth.json'), 'utf8'), new RegExp(newPassword));
 });
