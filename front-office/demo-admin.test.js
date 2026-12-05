@@ -146,17 +146,17 @@ test('Korean locations appear in the catalogue and get shipping by quotation', (
     context.currentCar.origin = 'France';
     vm.runInNewContext(`${purchase[0]};${shipping[0]};`, context);
     assert.equal(values['purchase-origin'], 'Véhicule situé en France');
-    assert.equal(values['detail-shipping'], 'À partir de 4500 TND');
+    assert.equal(values['detail-shipping'], 'À partir de 4500 AED');
     context.currentCar.origin = 'Dubaï';
     vm.runInNewContext(`${purchase[0]};${shipping[0]};`, context);
     assert.equal(values['purchase-origin'], 'Véhicule situé à Dubaï');
-    assert.equal(values['detail-shipping'], 'À partir de 8500 TND');
+    assert.equal(values['detail-shipping'], 'À partir de 8500 AED');
     context.origin = 'France';
     vm.runInNewContext('updateEstimate()', context);
-    assert.equal(values['summary-shipping'], '4500 TND');
+    assert.equal(values['summary-shipping'], '4500 AED');
     context.origin = 'Dubaï';
     vm.runInNewContext('updateEstimate()', context);
-    assert.equal(values['summary-shipping'], '8500 TND');
+    assert.equal(values['summary-shipping'], '8500 AED');
 
     const selectOrigin = html.match(/function selectOrigin\(value\)\{[^\n]+\}/);
     const setMode = html.match(/function setMode\(mode\)\{[^\n]+\}/);
@@ -527,4 +527,48 @@ test('generated demo embeds the adapter, enables controls and keeps live renderi
   assert.match(live, /api\('\/api\/admin\/me'\)\.then\(showApp\)\.catch\(showLogin\)/);
   assert.match(live, /api\('\/api\/admin\/login',/);
   assert.match(live, /api\('\/api\/admin\/logout',/);
+});
+
+test('demo vehicles store, validate and clear seats, description, equipment and history', async t => {
+  const api = createApi(initial);
+  t.after(() => api.dispose());
+  const form = carForm('Details test');
+  form.set('seats', '7');
+  form.set('description', '  SUV familial spacieux  ');
+  form.set('equipment', '  Toit panoramique\nCaméra 360°  ');
+  form.set('history', '  Première main, carnet complet  ');
+  const car = await api('/api/admin/cars', { method: 'POST', body: form });
+  assert.equal(car.seats, 7);
+  assert.equal(car.description, 'SUV familial spacieux');
+  assert.equal(car.equipment, 'Toit panoramique\nCaméra 360°');
+  assert.equal(car.history, 'Première main, carnet complet');
+
+  const update = carForm('Details test');
+  update.set('seats', '0');
+  await assert.rejects(api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: update }), /Nombre de places invalide/);
+  update.set('seats', '');
+  update.set('description', '');
+  update.set('equipment', '');
+  update.set('history', '');
+  const cleared = await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: update });
+  assert.equal(cleared.seats, null);
+  assert.equal(cleared.description, '');
+  assert.equal(cleared.equipment, '');
+  assert.equal(cleared.history, '');
+
+  for (const file of [path.join(__dirname, '..', 'admin.html'), path.join(__dirname, 'allani', 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /id="f-seats" name="seats"/);
+    assert.match(html, /id="f-description" name="description"/);
+    assert.match(html, /id="f-equipment" name="equipment"/);
+    assert.match(html, /id="f-history" name="history"/);
+    assert.doesNotMatch(html, /\bTND\b/);
+  }
+  for (const file of [path.join(__dirname, '..', 'index.html'), path.join(__dirname, 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /id="detail-seats"/);
+    assert.match(html, /id="detail-equipment"/);
+    assert.match(html, /id="detail-history"/);
+    assert.doesNotMatch(html, /\bTND\b/);
+  }
 });

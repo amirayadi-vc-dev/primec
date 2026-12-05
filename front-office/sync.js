@@ -17,7 +17,7 @@ const DEFAULT_SETTINGS = {
   title: 'Prime Cars — Voitures neuves et d’occasion de France et des Émirats arabes unis à Tunis',
   description: 'Prime Cars sélectionne des voitures neuves et d’occasion en France et aux Émirats arabes unis et les livre jusqu’à Tunis : Mercedes, BMW, Audi, Porsche, Volkswagen. Accompagnement à chaque étape.',
   contact: { phone: '+971543280723', phoneDisplay: '+971 54 328 0723', whatsapp: '+971543280723', email: 'contact@example.com' },
-  // Import cost estimate (TND, insurance in % of the vehicle value), editable in the back-office.
+  // Import cost estimate (AED, insurance in % of the vehicle value), editable in the back-office.
   shipping: { france: 4500, dubai: 8500, suv: 1500, insuranceRate: 1, support: 1200 },
   // « Export seul » (customer's own vehicle, not in the catalogue): separate rates, plus optional customs clearance.
   exportShipping: { france: 5500, dubai: 9500, suv: 1500, insuranceRate: 1, support: 1800, customs: 900 },
@@ -122,7 +122,7 @@ function renderSite(options = {}, { live = false } = {}) {
             mileageFromOdometer: { '@type': 'QuantitativeValue', value: Number(String(car.km).replace(/\s/g, '')) || 0, unitCode: 'KMT' },
             image: carImage(car),
             ...(SITE_URL && { url: `${SITE_URL}/?screen=vehicule&id=${encodeURIComponent(car.id)}` }),
-            offers: { '@type': 'Offer', price: car.price, priceCurrency: 'TND', availability: car.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/LimitedAvailability' }
+            offers: { '@type': 'Offer', price: car.price, priceCurrency: 'AED', availability: car.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/LimitedAvailability' }
           }
         }))
       }

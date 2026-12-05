@@ -65,6 +65,23 @@ function createDemoAdminApi(initialSnapshot) {
         if (fields.carOrigin !== undefined) {
           if (typeof fields.carOrigin !== 'string' || (fields.carOrigin !== '' && !regionalSpecs.includes(fields.carOrigin))) throw new Error('Spécification régionale invalide.');
         }
+        if (fields.seats !== undefined) {
+          const raw = String(fields.seats).trim();
+          if (raw === '') fields.seats = null;
+          else {
+            const seats = Number(raw);
+            if (!Number.isInteger(seats) || seats < 1 || seats > 20) throw new Error('Nombre de places invalide (entre 1 et 20).');
+            fields.seats = seats;
+          }
+        }
+        for (const [field, label] of [['description', 'Description invalide'], ['equipment', 'Équipements invalides'], ['history', 'Historique invalide']]) {
+          if (fields[field] !== undefined) {
+            if (typeof fields[field] !== 'string') throw new Error(`${label} (2 000 caractères maximum).`);
+            const value = fields[field].replace(/\r\n?/g, '\n').trim();
+            if (value.length > 2000) throw new Error(`${label} (2 000 caractères maximum).`);
+            fields[field] = value;
+          }
+        }
         const files = body.getAll('photos').filter(file => file.size > 0);
         const images = files.length ? files.map(file => {
           const url = URL.createObjectURL(file);

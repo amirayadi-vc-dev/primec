@@ -302,6 +302,22 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal((await (await fetch(`${base}/api/cars`)).json())[0].color, 'Bleu polaire satiné');
   carUpdate.set('color', '');
   assert.equal((await (await updateCar()).json()).color, '');
+  carUpdate.delete('color');
+  carUpdate.set('seats', '5');
+  carUpdate.set('description', '  Berline très propre  ');
+  carUpdate.set('equipment', '  GPS\nCaméra de recul  ');
+  carUpdate.set('history', '  Entretien constructeur  ');
+  const detailed = await (await updateCar()).json();
+  assert.equal(detailed.seats, 5);
+  assert.equal(detailed.description, 'Berline très propre');
+  assert.equal(detailed.equipment, 'GPS\nCaméra de recul');
+  assert.equal(detailed.history, 'Entretien constructeur');
+  carUpdate.set('seats', '99');
+  const invalidSeats = await updateCar();
+  assert.equal(invalidSeats.status, 400);
+  assert.match((await invalidSeats.json()).error, /Nombre de places invalide/);
+  carUpdate.set('seats', '');
+  assert.equal((await (await updateCar()).json()).seats, null);
 
   const legacyForm = new FormData();
   for (const [key, value] of Object.entries(carFields)) legacyForm.set(key, value);
@@ -464,4 +480,112 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal((await signIn(password)).status, 401);
   assert.equal((await signIn(newPassword)).status, 200);
   assert.doesNotMatch(await fs.readFile(path.join(fixture, 'data', 'admin-auth.json'), 'utf8'), new RegExp(newPassword));
+});
+
+test('Mamo Pay supports both deposit and full car payment options', async context => {
+  const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'prime-cars-mamo-'));
+  let child;
+  context.after(async () => {
+    if (child && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise(resolve => child.once('exit', resolve));
+      child.kill();
+      await exited;
+    }
+    await fs.rm(fixture, { recursive: true, force: true });
+  });
+  for (const name of ['server.js', 'storage.js', 'social-links.js', 'index.html', 'admin.html', 'i18n.js']) {
+    await fs.copyFile(path.join(root, name), path.join(fixture, name));
+  }
+  await fs.cp(path.join(root, 'data'), path.join(fixture, 'data'), { recursive: true });
+  await fs.cp(path.join(root, 'front-office'), path.join(fixture, 'front-office'), { recursive: true });
+
+  const mockScript = path.join(fixture, 'mock-mamo.cjs');
+  await fs.writeFile(mockScript, `
+    const links = new Map();
+    let count = 0;
+    const realFetch = global.fetch;
+    global.fetch = async (url, options) => {
+      if (url === 'https://sandbox.dev.business.mamopay.com/manage_api/v1/links') {
+        count += 1;
+        const body = JSON.parse(options.body);
+        const id = 'link-' + count;
+        links.set('tx-' + count, { id: 'tx-' + count, status: 'captured', payment_link_id: id, amount: body.amount, currency: body.amount_currency, title: body.title });
+        return new Response(JSON.stringify({ id, payment_url: 'https://sandbox.dev.business.mamopay.com/pay/' + id + '?amount=' + body.amount }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (typeof url === 'string' && url.startsWith('https://sandbox.dev.business.mamopay.com/manage_api/v1/payments/')) {
+        const txId = url.split('/').pop();
+        const payment = links.get(txId);
+        if (payment) return new Response(JSON.stringify(payment), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return realFetch(url, options);
+    };
+  `);
+
+  const port = await unusedPort();
+  const base = `http://127.0.0.1:${port}`;
+  child = spawn(process.execPath, ['--require', mockScript, path.join(fixture, 'server.js')], {
+    cwd: fixture,
+    env: {
+      PATH: process.env.PATH, SYSTEMROOT: process.env.SYSTEMROOT, NODE_PATH: path.join(root, 'node_modules'),
+      PORT: String(port), BASE_URL: base, ADMIN_PASSWORD: 'test-admin-password-1234',
+      DEPOSIT_AMOUNT: '500', DEPOSIT_CURRENCY: 'AED', MAMO_API_KEY: 'test-mamo-key', MAMO_ENV: 'sandbox',
+      DATABASE_URL: '', DATABASE_URL_POOLED: '', STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '',
+      ADMIN_EMAIL: '', RESEND_API_KEY: ''
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let output = '';
+  child.stdout.on('data', chunk => { output += chunk; });
+  child.stderr.on('data', chunk => { output += chunk; });
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) throw new Error(`Server exited early (${child.exitCode}): ${output}`);
+    try { if ((await fetch(`${base}/health`)).status === 200) break; } catch {}
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
+  // Storefront exposes both deposit and full payment options in HTML
+  const homeHtml = await (await fetch(`${base}/?screen=vehicule&id=mercedes`)).text();
+  assert.match(homeHtml, /data-payment-option="deposit"/);
+  assert.match(homeHtml, /data-payment-option="full"/);
+  assert.match(homeHtml, /Payer intégralement avec Mamo Pay/);
+
+  // Validation rejects invalid paymentType and full payment with non-Mamo provider
+  const postReserve = body => fetch(`${base}/api/reserve`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const baseCustomer = { name: 'Client Test', email: 'client@example.com', phone: '+971500000000' };
+  assert.equal((await postReserve({ ...baseCustomer, carId: 'mercedes', provider: 'mamo', paymentType: 'partial' })).status, 400);
+  assert.equal((await postReserve({ ...baseCustomer, carId: 'mercedes', provider: 'stripe', paymentType: 'full' })).status, 400);
+
+  // Deposit payment with Mamo Pay charges DEPOSIT_AMOUNT and marks car reserved on confirm
+  const depositRes = await postReserve({ ...baseCustomer, carId: 'mercedes', provider: 'mamo', paymentType: 'deposit' });
+  assert.equal(depositRes.status, 200);
+  assert.match((await depositRes.json()).url, /amount=500$/);
+  const depositConfirm = await (await fetch(`${base}/api/reserve/confirm`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: 'mamo', transactionId: 'tx-1' })
+  })).json();
+  assert.deepEqual(depositConfirm, { paid: true, carId: 'mercedes', paymentType: 'deposit' });
+
+  // Full payment with Mamo Pay charges full car price and marks car sold on confirm
+  const carsBefore = JSON.parse(await fs.readFile(path.join(fixture, 'data', 'cars.json'), 'utf8'));
+  const bmw = carsBefore.find(car => car.id === 'bmw');
+  const fullRes = await postReserve({ ...baseCustomer, carId: 'bmw', provider: 'mamo', paymentType: 'full' });
+  assert.equal(fullRes.status, 200);
+  assert.match((await fullRes.json()).url, new RegExp(`amount=${bmw.price}$`));
+  const fullConfirm = await (await fetch(`${base}/api/reserve/confirm`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: 'mamo', transactionId: 'tx-2' })
+  })).json();
+  assert.deepEqual(fullConfirm, { paid: true, carId: 'bmw', paymentType: 'full' });
+
+  const carsAfter = JSON.parse(await fs.readFile(path.join(fixture, 'data', 'cars.json'), 'utf8'));
+  assert.equal(carsAfter.find(car => car.id === 'mercedes').status, 'reserved');
+  assert.equal(carsAfter.find(car => car.id === 'bmw').status, 'sold');
+  const reservations = JSON.parse(await fs.readFile(path.join(fixture, 'data', 'reservations.json'), 'utf8'));
+  assert.equal(reservations[0].paymentType, 'deposit');
+  assert.equal(reservations[0].amount, 500);
+  assert.equal(reservations[1].paymentType, 'full');
+  assert.equal(reservations[1].amount, bmw.price);
 });

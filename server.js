@@ -19,7 +19,7 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim();
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
 const RESEND_FROM = process.env.RESEND_FROM || 'Prime Cars <onboarding@resend.dev>';
 const DEPOSIT_AMOUNT = Number(process.env.DEPOSIT_AMOUNT) || 500;
-const DEPOSIT_CURRENCY = (process.env.DEPOSIT_CURRENCY || 'EUR').toUpperCase();
+const DEPOSIT_CURRENCY = (process.env.DEPOSIT_CURRENCY || 'AED').toUpperCase();
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
 const MAMO_API = process.env.MAMO_ENV === 'production'
   ? 'https://business.mamopay.com/manage_api/v1'
@@ -110,7 +110,7 @@ app.get('/share/:id', async (req, res) => {
   if (!car) return res.status(404).send('Véhicule introuvable.');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
   const title = `${car.name} · Prime Cars`;
-  const description = `${car.trim || car.name} · ${car.year} · ${Number(car.price).toLocaleString('fr-FR')} TND. Découvrez ce véhicule chez Prime Cars.`;
+  const description = `${car.trim || car.name} · ${car.year} · ${Number(car.price).toLocaleString('fr-FR')} AED. Découvrez ce véhicule chez Prime Cars.`;
   const image = /^\/uploads\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(car.image || '')
     ? `${BASE_URL}${car.image}`
     : `https://images.unsplash.com/${encodeURIComponent(car.image || 'photo-1492144534655-ae79c964c9d7')}?auto=format&fit=crop&w=1200&q=85`;
@@ -318,6 +318,25 @@ function validateCar(body) {
     if (typeof body.carOrigin !== 'string' || (body.carOrigin !== '' && !REGIONAL_SPECS.includes(body.carOrigin))) errors.push('Spécification régionale invalide.');
     else car.carOrigin = body.carOrigin;
   }
+  if (body.seats !== undefined) {
+    const raw = String(body.seats).trim();
+    if (raw === '') car.seats = null;
+    else {
+      const seats = Number(raw);
+      if (!Number.isInteger(seats) || seats < 1 || seats > 20) errors.push('Nombre de places invalide (entre 1 et 20).');
+      else car.seats = seats;
+    }
+  }
+  for (const [field, label] of [['description', 'Description invalide'], ['equipment', 'Équipements invalides'], ['history', 'Historique invalide']]) {
+    if (body[field] !== undefined) {
+      if (typeof body[field] !== 'string') errors.push(`${label} (2 000 caractères maximum).`);
+      else {
+        const value = body[field].replace(/\r\n?/g, '\n').trim();
+        if (value.length > 2000) errors.push(`${label} (2 000 caractères maximum).`);
+        else car[field] = value;
+      }
+    }
+  }
   if (!car.brand || !car.name) errors.push('Marque et modèle obligatoires.');
   if (!Number.isInteger(car.year) || car.year < 1950 || car.year > 2100) errors.push('Année invalide.');
   if (!Number.isFinite(car.price) || car.price <= 0) errors.push('Prix invalide.');
@@ -452,7 +471,7 @@ async function regenerateStaticSite() {
   }
 }
 const PHONE_RE = /^\+?\d{6,15}$/;
-// Validates optional rate fields (TND amounts, insuranceRate in %); empty fields keep the saved value.
+// Validates optional rate fields (AED amounts, insuranceRate in %); empty fields keep the saved value.
 function parseRates(input) {
   const rates = {};
   for (const [key, max] of Object.entries({ france: 1e6, dubai: 1e6, suv: 1e6, insuranceRate: 100, support: 1e6, customs: 1e6 })) {
@@ -537,7 +556,13 @@ app.put('/api/admin/analytics', requireAdmin, async (req, res) => {
   res.json(staticSite.readAnalytics(await readJson('analytics.json')));
 });
 
-// ---------- Réservation (acompte) ----------
+// ---------- Réservation (acompte ou paiement intégral) ----------
+function fullPriceAmount(carPrice) {
+  const price = Number(carPrice);
+  if (!Number.isFinite(price) || price <= 0) return 0;
+  return Math.round(price * 100) / 100;
+}
+
 async function markPaid(predicate, providerPaymentId, checkoutRef) {
   return storage.change(['cars.json', 'reservations.json'], documents => {
     const reservation = documents['reservations.json'].find(predicate);
@@ -549,7 +574,7 @@ async function markPaid(predicate, providerPaymentId, checkoutRef) {
     }
     if (checkoutRef && !reservation.providerRef) reservation.providerRef = checkoutRef;
     const car = documents['cars.json'].find(item => item.id === reservation.carId);
-    if (car && car.status === 'available') car.status = 'reserved';
+    if (car && car.status === 'available') car.status = reservation.paymentType === 'full' ? 'sold' : 'reserved';
     return reservation;
   });
 }
@@ -571,13 +596,16 @@ app.get('/api/payment-config', (req, res) => res.json({
 
 app.post('/api/reserve', async (req, res) => {
   const { carId, provider } = req.body || {};
+  const paymentType = req.body?.paymentType === undefined ? 'deposit' : req.body.paymentType;
   const customer = { name: text(req.body?.name, 80), email: text(req.body?.email, 120), phone: text(req.body?.phone, 30) };
   if (!customer.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) return res.status(400).json({ error: 'Nom et e-mail valides requis.' });
+  if (!['deposit', 'full'].includes(paymentType)) return res.status(400).json({ error: 'Option de paiement invalide.' });
   if (provider === 'stripe' && !stripe) return res.status(400).json({ error: 'Stripe n’est pas configuré.' });
   if (provider === 'mamo' && !process.env.MAMO_API_KEY) return res.status(400).json({ error: 'Mamo Pay n’est pas configuré.' });
   if (!['stripe', 'mamo'].includes(provider)) return res.status(400).json({ error: 'Moyen de paiement inconnu.' });
+  if (paymentType === 'full' && provider !== 'mamo') return res.status(400).json({ error: 'Le paiement intégral est disponible uniquement avec Mamo Pay.' });
 
-  const reservation = { id: crypto.randomUUID(), carId, provider, ...customer, amount: DEPOSIT_AMOUNT, currency: DEPOSIT_CURRENCY, status: 'pending', createdAt: new Date().toISOString() };
+  const reservation = { id: crypto.randomUUID(), carId, provider, paymentType, ...customer, amount: DEPOSIT_AMOUNT, currency: DEPOSIT_CURRENCY, status: 'pending', createdAt: new Date().toISOString() };
   const car = await storage.change(['cars.json', 'reservations.json'], documents => {
     const selected = documents['cars.json'].find(item => item.id === carId);
     if (!selected) throw httpError(404, 'Véhicule introuvable.');
@@ -586,18 +614,23 @@ app.post('/api/reserve', async (req, res) => {
     if (documents['reservations.json'].some(r => r.carId === carId && r.status === 'pending' && Date.parse(r.createdAt) > holdLimit)) {
       throw httpError(409, 'Un paiement est déjà en cours pour ce véhicule. Réessayez dans quelques minutes.');
     }
+    if (paymentType === 'full') {
+      const fullAmount = fullPriceAmount(selected.price);
+      if (fullAmount <= 0) throw httpError(400, 'Prix du véhicule invalide pour le paiement intégral.');
+      reservation.amount = fullAmount;
+    }
     reservation.carName = selected.name;
     documents['reservations.json'].push(reservation);
     return selected;
   });
-  const returnUrl = `${BASE_URL}/?screen=vehicule&id=${encodeURIComponent(car.id)}&payment=${provider}`;
+  const returnUrl = `${BASE_URL}/?screen=vehicule&id=${encodeURIComponent(car.id)}&payment=${provider}&paymentType=${paymentType}`;
   try {
     if (provider === 'stripe') {
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         customer_email: customer.email,
-        line_items: [{ quantity: 1, price_data: { currency: DEPOSIT_CURRENCY.toLowerCase(), unit_amount: Math.round(DEPOSIT_AMOUNT * 100), product_data: { name: `Acompte de réservation — ${car.name}` } } }],
-        metadata: { reservationId: reservation.id, carId: car.id },
+        line_items: [{ quantity: 1, price_data: { currency: DEPOSIT_CURRENCY.toLowerCase(), unit_amount: Math.round(reservation.amount * 100), product_data: { name: `Acompte de réservation — ${car.name}` } } }],
+        metadata: { reservationId: reservation.id, carId: car.id, paymentType },
         expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60,
         success_url: `${returnUrl}&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${returnUrl}&cancelled=1`
@@ -606,12 +639,14 @@ app.post('/api/reserve', async (req, res) => {
       reservation.checkoutUrl = session.url;
     } else {
       const [firstName, ...rest] = customer.name.split(' ');
+      const title = paymentType === 'full' ? `Achat ${car.name}` : `Acompte ${car.name}`;
+      const description = paymentType === 'full' ? 'Achat intégral du véhicule — Prime Cars' : 'Réservation du véhicule — Prime Cars';
       const link = await mamo('/links', {
         method: 'POST',
         body: JSON.stringify({
-          title: `Acompte ${car.name}`.slice(0, 50),
-          description: 'Réservation du véhicule — ALLANI Auto'.slice(0, 75),
-          amount: DEPOSIT_AMOUNT, amount_currency: DEPOSIT_CURRENCY, capacity: 1,
+          title: title.slice(0, 50),
+          description: description.slice(0, 75),
+          amount: reservation.amount, amount_currency: DEPOSIT_CURRENCY, capacity: 1,
           return_url: returnUrl, failure_return_url: `${returnUrl}&cancelled=1`,
           external_id: reservation.id, first_name: firstName, last_name: rest.join(' ') || firstName, email: customer.email,
           ...(customer.phone ? { phone_number: customer.phone } : {})
@@ -652,14 +687,14 @@ app.post('/api/reserve/confirm', async (req, res) => {
           session.payment_intent,
           session.id
         );
-        if (reservation) return res.json({ paid: true, carId: reservation.carId });
+        if (reservation) return res.json({ paid: true, carId: reservation.carId, paymentType: reservation.paymentType || 'deposit' });
       }
     }
     if (provider === 'mamo' && process.env.MAMO_API_KEY && /^[\w-]+$/.test(transactionId || '')) {
       const payment = await mamo(`/payments/${transactionId}`);
       if (payment.status === 'captured') {
         const reservation = await markPaid(r => r.provider === 'mamo' && r.providerRef === payment.payment_link_id, payment.id);
-        if (reservation) return res.json({ paid: true, carId: reservation.carId });
+        if (reservation) return res.json({ paid: true, carId: reservation.carId, paymentType: reservation.paymentType || 'deposit' });
       }
     }
   } catch (error) {

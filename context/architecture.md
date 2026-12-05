@@ -22,9 +22,7 @@ static showcase. See [diagrams.md](diagrams.md) for the corresponding flows.
 | UI resources | Lucide icons from unpkg, Google Fonts, Unsplash images, and optional Facebook/Instagram/TikTok embeds |
 | Packaging | npm; dependency versions and Node requirement are in [package.json](../package.json), with a lockfile |
 
-Vehicle prices are displayed in TND; the configurable deposit defaults to EUR.
-The [example configuration](../.env.example) notes that the payment providers
-do not handle TND.
+Vehicle prices and the configurable deposit default to AED.
 
 ## Runtime application
 

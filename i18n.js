@@ -99,7 +99,7 @@
     'Hybride': ['Hybrid', 'هجينة'],
     'Électrique': ['Electric', 'كهربائية'],
     'Auto.': ['Auto.', 'أوتوماتيك'],
-    'TND': ['TND', 'د.ت'],
+    'AED': ['AED', 'د.إ'],
     "Hors frais d'importation": ['Excl. import costs', 'دون مصاريف الاستيراد'],
     // Catalogue
     'Le bon véhicule. Au bon endroit.': ['The right vehicle. In the right place.', 'السيارة المناسبة. في المكان المناسب.'],
@@ -120,7 +120,7 @@
     'Prix hors importation': ['Prices excl. import', 'الأسعار دون الاستيراد'],
     "Aucun véhicule ne correspond à ces critères. Essayez d'élargir votre recherche.": ['No vehicle matches these criteria. Try broadening your search.', 'لا توجد سيارة تطابق هذه المعايير. جرّب توسيع بحثك.'],
     'Filtrer par marque': ['Filter by brand', 'التصفية حسب العلامة'],
-    'Budget maximum en dinars': ['Maximum budget in dinars', 'الميزانية القصوى بالدينار'],
+    'Budget maximum en dirhams': ['Maximum budget in dirhams', 'الميزانية القصوى بالدرهم'],
     'Trier les véhicules': ['Sort vehicles', 'ترتيب السيارات'],
     // Vehicle page
     'Description du véhicule': ['Vehicle description', 'وصف السيارة'],
@@ -210,10 +210,20 @@
     'Transport estimatif': ['Estimated shipping', 'النقل التقديري'],
     "Votre voiture, jusqu'à Tunis.": ['Your car, all the way to Tunis.', 'سيارتك، حتى تونس.'],
     'Délais, éligibilité et frais confirmés après étude de votre dossier.': ['Lead times, eligibility and costs confirmed after reviewing your file.', 'تُؤكَّد الآجال والأهلية والتكاليف بعد دراسة ملفك.'],
+    'Acheter ou réserver ce véhicule': ['Buy or reserve this vehicle', 'اشترِ هذه السيارة أو احجزها'],
+    'Option de paiement': ['Payment option', 'خيار الدفع'],
+    'Acompte': ['Deposit', 'عربون'],
     'Bloquer ce véhicule': ['Reserve this vehicle', 'احجز هذه السيارة'],
+    'Paiement intégral': ['Full payment', 'الدفع الكامل'],
+    'Achat complet · Mamo Pay': ['Full purchase · Mamo Pay', 'شراء كامل · Mamo Pay'],
     'Réservez-le dès maintenant en versant un acompte de': ['Reserve it now by paying a deposit of', 'احجزها الآن بدفع عربون قدره'],
+    'Réglez la totalité du véhicule (': ['Pay the full vehicle price (', 'ادفع كامل سعر السيارة ('],
+    ') en toute sécurité avec Mamo Pay.': [') securely with Mamo Pay.', ') بأمان عبر Mamo Pay.'],
     "Payer l'acompte avec Stripe": ['Pay the deposit with Stripe', 'ادفع العربون عبر Stripe'],
+    "Payer l'acompte avec Mamo Pay": ['Pay the deposit with Mamo Pay', 'ادفع العربون عبر Mamo Pay'],
+    'Payer intégralement avec Mamo Pay': ['Pay in full with Mamo Pay', 'ادفع بالكامل عبر Mamo Pay'],
     'Payer avec Mamo Pay': ['Pay with Mamo Pay', 'ادفع عبر Mamo Pay'],
+    'Paiement Mamo Pay bientôt disponible — compte en cours de configuration.': ['Mamo Pay payment coming soon — account setup in progress.', 'الدفع عبر Mamo Pay قريبًا — جارٍ إعداد الحساب.'],
     'Ce véhicule est déjà réservé.': ['This vehicle is already reserved.', 'هذه السيارة محجوزة بالفعل.'],
     'Téléphone': ['Phone', 'الهاتف'],
     'E-mail': ['Email', 'البريد الإلكتروني'],
@@ -245,7 +255,7 @@
     'Type de véhicule': ['Vehicle type', 'نوع السيارة'],
     'Berline / citadine': ['Saloon / city car', 'سيدان / سيارة مدينة'],
     'SUV / 4×4': ['SUV / 4×4', 'SUV / دفع رباعي'],
-    "Valeur d'achat (TND)": ['Purchase value (TND)', 'قيمة الشراء (د.ت)'],
+    "Valeur d'achat (AED)": ['Purchase value (AED)', 'قيمة الشراء (د.إ)'],
     'Tunis — port de Radès': ['Tunis — port of Radès', 'تونس — ميناء رادس'],
     'Pour recevoir votre estimation': ['To receive your estimate', 'لاستلام تقديرك'],
     'Nom complet': ['Full name', 'الاسم الكامل'],
@@ -291,7 +301,12 @@
     // Deposit payment (server version)
     'Paiement annulé. Le véhicule n’a pas été réservé.': ['Payment cancelled. The vehicle has not been reserved.', 'تم إلغاء الدفع. لم يتم حجز السيارة.'],
     'Paiement confirmé : ce véhicule est réservé pour vous.': ['Payment confirmed: this vehicle is reserved for you.', 'تم تأكيد الدفع: هذه السيارة محجوزة لك.'],
+    'Paiement intégral confirmé : ce véhicule vous est attribué.': ['Full payment confirmed: this vehicle is now yours.', 'تم تأكيد الدفع الكامل: هذه السيارة أصبحت لك.'],
     'Merci ! Votre acompte est confirmé, un conseiller vous contacte rapidement.': ['Thank you! Your deposit is confirmed, an advisor will contact you shortly.', 'شكرًا! تم تأكيد عربونك، وسيتصل بك مستشار قريبًا.'],
+    'Merci ! Votre paiement intégral est confirmé, un conseiller vous contacte rapidement.': ['Thank you! Your full payment is confirmed, an advisor will contact you shortly.', 'شكرًا! تم تأكيد دفعتك الكاملة، وسيتصل بك مستشار قريبًا.'],
+    'Option de paiement invalide.': ['Invalid payment option.', 'خيار الدفع غير صالح.'],
+    'Le paiement intégral est disponible uniquement avec Mamo Pay.': ['Full payment is only available with Mamo Pay.', 'الدفع الكامل متاح فقط عبر Mamo Pay.'],
+    'Prix du véhicule invalide pour le paiement intégral.': ['Invalid vehicle price for full payment.', 'سعر السيارة غير صالح للدفع الكامل.'],
     'Paiement en cours de vérification. Un conseiller vous confirmera la réservation.': ['Payment being verified. An advisor will confirm your reservation.', 'الدفع قيد التحقق. سيؤكد لك مستشار الحجز.'],
     'Paiement indisponible pour le moment.': ['Payment is unavailable at the moment.', 'الدفع غير متاح حاليًا.'],
     'Connexion impossible. Réessayez.': ['Connection failed. Please try again.', 'تعذّر الاتصال. أعد المحاولة.'],
@@ -385,11 +400,12 @@
     [/^LA SÉLECTION (.+)$/, (m, i) => [`THE ${m[1]} SELECTION`, `تشكيلة ${m[1]}`][i]],
     [/^LIVE (.+)$/i, (m, i) => [`${m[1]} LIVE`, `بث ${m[1]} المباشر`][i]],
     [new RegExp(`^${NUM} km$`), (m, i) => [`${m[1]} km`, `${isolateNumber(m[1])} كم`][i]],
-    [new RegExp(`^${NUM} TND$`), (m, i) => [`${m[1]} TND`, `${isolateNumber(m[1])} د.ت`][i]],
+    [new RegExp(`^${NUM} AED$`), (m, i) => [`${m[1]} AED`, `${isolateNumber(m[1])} د.إ`][i]],
     [/^(\d+) ch$/, (m, i) => [`${m[1]} hp`, `${isolateNumber(m[1])} حصان`][i]],
+    [/^(\d+) places?$/, (m, i) => plural(Number(m[1]), ['seat', 'seats'], ['مقعد واحد', 'مقعدان', 'مقاعد', 'مقعد'])[i]],
     [/^(\d+) véhicules?$/, (m, i) => plural(Number(m[1]), ['vehicle', 'vehicles'], ['سيارة واحدة', 'سيارتان', 'سيارات', 'سيارة'])[i]],
-    [new RegExp(`^À partir de ${NUM} TND$`), (m, i) => [`From ${m[1]} TND`, `ابتداءً من ${isolateNumber(m[1])} د.ت`][i]],
-    [new RegExp(`^${NUM} TND · (\\d{4})$`), (m, i) => [`${m[1]} TND · ${m[2]}`, `${isolateNumber(m[1])} د.ت · ${isolateNumber(m[2])}`][i]],
+    [new RegExp(`^À partir de ${NUM} AED$`), (m, i) => [`From ${m[1]} AED`, `ابتداءً من ${isolateNumber(m[1])} د.إ`][i]],
+    [new RegExp(`^${NUM} AED · (\\d{4})$`), (m, i) => [`${m[1]} AED · ${m[2]}`, `${isolateNumber(m[1])} د.إ · ${isolateNumber(m[2])}`][i]],
     [new RegExp(`^(.*) · (\\d{4}) · ${NUM} km · (.+)$`), (m, i, word) => [`${m[1]} · ${m[2]} · ${m[3]} km · ${word(m[4])}`, `${m[1]} · ${isolateNumber(m[2])} · ${isolateNumber(m[3])} كم · ${word(m[4])}`][i]],
     [/^APERÇU DÉMO · (Instagram|Facebook) · (.+)$/, (m, i) => [`DEMO PREVIEW · ${m[1]} · ${m[2]}`, `معاينة تجريبية · ${m[1]} · ${m[2]}`][i]],
     [/^(Démo · )?(Instagram|Facebook|TikTok) · (Post|Reel|Vidéo|Page et publications)$/, (m, i) => `${m[1] ? ['Demo · ', 'تجريبي · '][i] : ''}${m[2]} · ${POST_TYPES[m[3]][i]}`],
@@ -547,7 +563,7 @@
     .lang-switch button:hover{opacity:1}
     .car-description{padding:26px 0 8px}
     .car-description h2{font-size:22px;margin-bottom:12px}
-    .car-description p{font-size:14px;line-height:1.9;color:#3e4b44;max-width:780px}
+    .car-description p{font-size:14px;line-height:1.9;color:#3e4b44;max-width:780px;white-space:pre-line}
     @media(max-width:720px){.topline .wrap{justify-content:space-between}.topline .wrap>span:nth-child(2){display:none}.topline .wrap>span.lang-switch{display:flex}}
     html[lang="ar"] *{letter-spacing:0!important}
     html[lang="ar"] body,html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] select{font-family:'Cairo','DM Sans',sans-serif}

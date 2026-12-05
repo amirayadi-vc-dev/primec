@@ -3,17 +3,17 @@
 (() => {
   const MESSAGES = {
     fr: {
-      car: (brand, car, price, url) => `Bonjour ${brand}, je suis intéressé(e) par ce véhicule : ${car} — ${price} TND.\n${url}`,
+      car: (brand, car, price, url) => `Bonjour ${brand}, je suis intéressé(e) par ce véhicule : ${car} — ${price} AED.\n${url}`,
       general: brand => `Bonjour ${brand}, je souhaite des informations sur vos véhicules et l'importation jusqu'à Tunis.`,
       subject: car => car ? `Demande d'information — ${car}` : "Demande d'information"
     },
     en: {
-      car: (brand, car, price, url) => `Hello ${brand}, I'm interested in this vehicle: ${car} — ${price} TND.\n${url}`,
+      car: (brand, car, price, url) => `Hello ${brand}, I'm interested in this vehicle: ${car} — ${price} AED.\n${url}`,
       general: brand => `Hello ${brand}, I'd like information about your vehicles and delivery to Tunis.`,
       subject: car => car ? `Information request — ${car}` : 'Information request'
     },
     ar: {
-      car: (brand, car, price, url) => `مرحبًا ${brand}، أنا مهتم بهذه السيارة: ${car} — ${price} د.ت.\n${url}`,
+      car: (brand, car, price, url) => `مرحبًا ${brand}، أنا مهتم بهذه السيارة: ${car} — ${price} د.إ.\n${url}`,
       general: brand => `مرحبًا ${brand}، أرغب في الحصول على معلومات حول سياراتكم والتوصيل إلى تونس.`,
       subject: car => car ? `طلب معلومات — ${car}` : 'طلب معلومات'
     }

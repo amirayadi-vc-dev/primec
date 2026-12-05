@@ -204,7 +204,7 @@
       </nav>
       <div class="dash-kpis">
         <div class="kpi"><span>Véhicules au catalogue</span><strong id="stat-cars">0</strong><div class="status-bar" id="stat-status-bar" aria-hidden="true"></div><small id="stat-car-status">0 disponibles</small></div>
-        <div class="kpi"><span>Valeur du stock disponible</span><strong id="stat-stock">0 TND</strong><small><span>Prix moyen</span> <b id="stat-average">—</b></small></div>
+        <div class="kpi"><span>Valeur du stock disponible</span><strong id="stat-stock">0 AED</strong><small><span>Prix moyen</span> <b id="stat-average">—</b></small></div>
         <div class="kpi"><span>Rendez-vous à venir</span><strong id="stat-appointments">0</strong><small><b id="stat-to-confirm">0</b> <span>à confirmer</span> · <b id="stat-this-week">0</b> <span>sous 7 jours</span></small></div>
         <div class="kpi"><span>Acomptes encaissés</span><strong id="stat-deposits">0</strong><small><b id="stat-paid">0</b> <span id="stat-paid-label">payés</span> · <b id="stat-pending">0</b> <span>en attente</span></small></div>
       </div>
@@ -239,7 +239,7 @@
 
     <form class="card" id="car-form">
       <h2 id="form-title">Ajouter un véhicule</h2>
-      <p class="form-intro">Préparez votre annonce en trois étapes. Les champs marqués * sont obligatoires.</p>
+      <p class="form-intro">Préparez votre annonce en quatre étapes. Les champs marqués * sont obligatoires.</p>
       <div class="editor-layout">
       <div class="editor-fields">
       <fieldset class="form-block">
@@ -254,9 +254,10 @@
       <fieldset class="form-block">
         <legend><span class="step-number">2</span> Caractéristiques et prix</legend>
         <div class="grid">
-        <div><label for="f-price">Prix (TND) *</label><input id="f-price" name="price" type="number" min="1" step="0.01" required placeholder="169000" inputmode="decimal"><small class="field-hint">Prix du véhicule, hors frais d’importation.</small></div>
+        <div><label for="f-price">Prix (AED) *</label><input id="f-price" name="price" type="number" min="1" step="0.01" required placeholder="169000" inputmode="decimal"><small class="field-hint">Prix du véhicule, hors frais d’importation.</small></div>
         <div><label for="f-km">Kilométrage</label><input id="f-km" name="km" maxlength="20" placeholder="24 500" inputmode="numeric"><small class="field-hint">Distance parcourue en kilomètres.</small></div>
         <div><label for="f-power">Puissance</label><input id="f-power" name="power" maxlength="20" placeholder="200 ch"></div>
+        <div><label for="f-seats">Nombre de places</label><input id="f-seats" name="seats" type="number" min="1" max="20" step="1" placeholder="5" inputmode="numeric"><small class="field-hint">Nombre de places assises (entre 1 et 20).</small></div>
         <div>
           <label for="f-color">Couleur</label>
           <div class="color-picker" id="color-picker">
@@ -280,7 +281,15 @@
         </div>
       </fieldset>
       <fieldset class="form-block">
-        <legend><span class="step-number">3</span> Photos de l’annonce</legend>
+        <legend><span class="step-number">3</span> Description, équipements et historique</legend>
+        <div style="display:grid;gap:14px">
+        <div><label for="f-description">Description du véhicule</label><textarea id="f-description" name="description" maxlength="2000" dir="auto" placeholder="Présentez le véhicule, son état, ses points forts…"></textarea><small class="field-hint">Affichée sur la fiche du véhicule.</small></div>
+        <div><label for="f-equipment">Équipements</label><textarea id="f-equipment" name="equipment" maxlength="2000" dir="auto" placeholder="Ex. Navigation connectée, caméra de recul, toit panoramique, sièges chauffants…"></textarea><small class="field-hint">Affichés dans l’onglet Équipements de la fiche véhicule.</small></div>
+        <div><label for="f-history">Historique</label><textarea id="f-history" name="history" maxlength="2000" dir="auto" placeholder="Ex. Première main, carnet d’entretien complet, contrôle technique OK…"></textarea><small class="field-hint">Affiché dans l’onglet Historique de la fiche véhicule.</small></div>
+        </div>
+      </fieldset>
+      <fieldset class="form-block">
+        <legend><span class="step-number">4</span> Photos de l’annonce</legend>
         <div class="photo-heading"><p class="help" id="photo-help">La première photo sert de photo principale.</p><span class="photo-count"><b id="photo-count">0</b> / 25</span></div>
         <label class="photo-dropzone editor-only" id="photo-dropzone" for="f-photos"><b>Choisir ou déposer des photos</b><span>JPG, PNG ou WebP · 8 Mo par photo · 25 photos maximum</span><input id="f-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help photo-error"></label>
         <p class="msg error" id="photo-error" role="alert"></p>
@@ -291,7 +300,7 @@
       <aside class="vehicle-preview" aria-label="Aperçu de l’annonce">
         <h3>Aperçu de l’annonce</h3>
         <div class="vehicle-preview-media" id="vehicle-preview-media"><span>Ajoutez vos photos</span></div>
-        <strong id="vehicle-preview-name">Nom du véhicule</strong><p id="vehicle-preview-trim"></p><p id="vehicle-preview-specs"></p><p class="preview-price" id="vehicle-preview-price">— TND</p><span class="pill" id="vehicle-preview-status">Disponible</span><p class="field-hint">Aperçu uniquement. L’annonce sera publiée après enregistrement.</p>
+        <strong id="vehicle-preview-name">Nom du véhicule</strong><p id="vehicle-preview-trim"></p><p id="vehicle-preview-specs"></p><p class="preview-price" id="vehicle-preview-price">— AED</p><span class="pill" id="vehicle-preview-status">Disponible</span><p class="field-hint">Aperçu uniquement. L’annonce sera publiée après enregistrement.</p>
       </aside>
       </div>
       <div class="editor-actions"><p class="editor-status" id="car-msg" role="status" aria-live="polite">Votre annonce n’est pas encore enregistrée.</p><div class="actions"><button type="button" class="light editor-only" id="reset-car">Réinitialiser</button><button type="button" class="light hidden" id="cancel-edit">Annuler la modification</button><button type="submit" id="submit-car">Ajouter le véhicule</button></div></div>
@@ -425,12 +434,12 @@
             <div class="rate-wrap"><table class="rate-table">
               <thead><tr><th scope="col">Poste</th><th scope="col" id="rate-col-import">Export<small>Nos véhicules</small></th><th scope="col" id="rate-col-export">Export seul<small>Véhicules d’autres vendeurs</small></th></tr></thead>
               <tbody>
-                <tr><th scope="row" id="rate-france">Transport depuis la France</th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-shipping-france" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-france rate-col-import"><span aria-hidden="true">TND</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-france" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-france rate-col-export"><span aria-hidden="true">TND</span></span></td></tr>
-                <tr><th scope="row" id="rate-dubai">Transport depuis les Émirats arabes unis</th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-shipping-dubai" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-dubai rate-col-import"><span aria-hidden="true">TND</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-dubai" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-dubai rate-col-export"><span aria-hidden="true">TND</span></span></td></tr>
-                <tr><th scope="row" id="rate-suv">Supplément SUV / 4×4<small>Ajouté au transport</small></th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-shipping-suv" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-suv rate-col-import"><span aria-hidden="true">TND</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-suv" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-suv rate-col-export"><span aria-hidden="true">TND</span></span></td></tr>
+                <tr><th scope="row" id="rate-france">Transport depuis la France</th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-shipping-france" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-france rate-col-import"><span aria-hidden="true">AED</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-france" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-france rate-col-export"><span aria-hidden="true">AED</span></span></td></tr>
+                <tr><th scope="row" id="rate-dubai">Transport depuis les Émirats arabes unis</th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-shipping-dubai" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-dubai rate-col-import"><span aria-hidden="true">AED</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-dubai" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-dubai rate-col-export"><span aria-hidden="true">AED</span></span></td></tr>
+                <tr><th scope="row" id="rate-suv">Supplément SUV / 4×4<small>Ajouté au transport</small></th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-shipping-suv" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-suv rate-col-import"><span aria-hidden="true">AED</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-suv" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-suv rate-col-export"><span aria-hidden="true">AED</span></span></td></tr>
                 <tr><th scope="row" id="rate-insurance">Assurance transport<small>% de la valeur du véhicule</small></th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-insurance-rate" type="number" min="0" max="100" step="0.1" inputmode="decimal" aria-labelledby="rate-insurance rate-col-import"><span aria-hidden="true">%</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-insurance" type="number" min="0" max="100" step="0.1" inputmode="decimal" aria-labelledby="rate-insurance rate-col-export"><span aria-hidden="true">%</span></span></td></tr>
-                <tr><th scope="row" id="rate-support">Accompagnement<small>Frais de dossier et suivi</small></th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-support-fee" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-support rate-col-import"><span aria-hidden="true">TND</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-support" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-support rate-col-export"><span aria-hidden="true">TND</span></span></td></tr>
-                <tr><th scope="row" id="rate-customs">Dédouanement<small>Option cochée par le client</small></th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="rate-na">Non proposé</span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-customs" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-customs rate-col-export"><span aria-hidden="true">TND</span></span></td></tr>
+                <tr><th scope="row" id="rate-support">Accompagnement<small>Frais de dossier et suivi</small></th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="unit-input"><input id="st-support-fee" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-support rate-col-import"><span aria-hidden="true">AED</span></span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-support" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-support rate-col-export"><span aria-hidden="true">AED</span></span></td></tr>
+                <tr><th scope="row" id="rate-customs">Dédouanement<small>Option cochée par le client</small></th><td><span class="rate-cell-label" aria-hidden="true">Export</span><span class="rate-na">Non proposé</span></td><td><span class="rate-cell-label" aria-hidden="true">Export seul</span><span class="unit-input"><input id="st-export-customs" type="number" min="0" step="1" inputmode="numeric" aria-labelledby="rate-customs rate-col-export"><span aria-hidden="true">AED</span></span></td></tr>
               </tbody>
             </table></div>
             <p class="rate-example" id="rate-example" aria-live="polite"></p>
@@ -661,7 +670,7 @@
     const reservationStatusLabel = { pending: 'En attente', paid: 'Payé', failed: 'Échec' };
     let dashContactEmail = '';
     let dashGaId = '';
-    const formatMoney = (value, currency = 'TND') => `${Math.round(Number(value) || 0).toLocaleString('fr-FR')} ${currency}`;
+    const formatMoney = (value, currency = 'AED') => `${Math.round(Number(value) || 0).toLocaleString('fr-FR')} ${currency}`;
 
     function countBy(items, key) {
       const counts = new Map();
@@ -700,7 +709,7 @@
       const paid = reservations.filter(item => item.status === 'paid');
       const pending = reservations.filter(item => item.status === 'pending');
       const totals = new Map();
-      paid.forEach(item => totals.set(item.currency || 'EUR', (totals.get(item.currency || 'EUR') || 0) + (Number(item.amount) || 0)));
+      paid.forEach(item => totals.set(item.currency || 'AED', (totals.get(item.currency || 'AED') || 0) + (Number(item.amount) || 0)));
       $('stat-deposits').textContent = totals.size ? [...totals].map(([currency, amount]) => formatMoney(amount, currency)).join(' + ') : '0';
       $('stat-paid').textContent = paid.length;
       $('stat-paid-label').textContent = paid.length > 1 ? 'payés' : 'payé';
@@ -786,7 +795,7 @@
       const visibleCars = filterCars(cars, filters);
       const filtered = Boolean(filters.q.trim() || filters.brand || filters.status || filters.kind || filters.origin || filters.fuel);
       const empty = cars.length ? 'Aucun véhicule ne correspond à votre recherche.' : 'Aucun véhicule enregistré pour le moment.';
-      $('car-list').innerHTML = visibleCars.map(car => `<tr data-car-id="${esc(car.id)}"${car.id === highlightedCarId ? ' class="row-new"' : ''}><td><img src="${esc(imgUrl(car.image))}" alt=""></td><td><strong>${esc(car.name)}</strong><br><small>${esc(car.trim)} · ${esc(car.year)} · ${esc(car.origin)}${typeof car.color === 'string' && car.color.trim() ? ` · ${colorMarkup(car.color)}` : ''}</small></td><td>${Number(car.price).toLocaleString('fr-FR')} TND</td><td><span class="pill ${esc(car.status)}">${statusLabel[car.status] || ''}</span></td><td><div class="share-actions"><button class="light" type="button" data-share-facebook="${esc(car.id)}">Facebook</button><button class="light" type="button" data-share-instagram="${esc(car.id)}">Instagram</button></div></td><td style="white-space:nowrap"><button class="light" data-edit="${esc(car.id)}">Modifier</button> <button class="danger" data-delete="${esc(car.id)}">Supprimer</button></td></tr>`).join('') || `<tr><td colspan="6">${empty}</td></tr>`;
+      $('car-list').innerHTML = visibleCars.map(car => `<tr data-car-id="${esc(car.id)}"${car.id === highlightedCarId ? ' class="row-new"' : ''}><td><img src="${esc(imgUrl(car.image))}" alt=""></td><td><strong>${esc(car.name)}</strong><br><small>${esc(car.trim)} · ${esc(car.year)} · ${esc(car.origin)}${typeof car.color === 'string' && car.color.trim() ? ` · ${colorMarkup(car.color)}` : ''}</small></td><td>${Number(car.price).toLocaleString('fr-FR')} AED</td><td><span class="pill ${esc(car.status)}">${statusLabel[car.status] || ''}</span></td><td><div class="share-actions"><button class="light" type="button" data-share-facebook="${esc(car.id)}">Facebook</button><button class="light" type="button" data-share-instagram="${esc(car.id)}">Instagram</button></div></td><td style="white-space:nowrap"><button class="light" data-edit="${esc(car.id)}">Modifier</button> <button class="danger" data-delete="${esc(car.id)}">Supprimer</button></td></tr>`).join('') || `<tr><td colspan="6">${empty}</td></tr>`;
       $('car-count').textContent = filtered ? `${visibleCars.length} véhicule(s) sur ${cars.length}` : `${cars.length} véhicule(s)`;
       $('clear-car-filter').classList.toggle('hidden', !filtered);
       $('clear-car-filter').textContent = 'Réinitialiser les filtres';
@@ -808,7 +817,7 @@
     }
 
     function renderReservations() {
-      $('resa-list').innerHTML = reservations.map(item => `<tr><td>${new Date(item.createdAt).toLocaleString('fr-FR')}</td><td>${esc(item.carName)}</td><td><strong>${esc(item.name)}</strong><br><small>${esc(item.email)} ${esc(item.phone)}</small></td><td>${esc(item.amount)} ${esc(item.currency)}</td><td>${item.provider === 'stripe' ? 'Stripe' : 'Mamo Pay'}</td><td><span class="pill ${esc(item.status)}">${statusLabel[item.status] || (item.status === 'failed' ? 'Échec' : esc(item.status))}</span></td></tr>`).join('') || '<tr><td colspan="6">Aucune réservation pour le moment.</td></tr>';
+      $('resa-list').innerHTML = reservations.map(item => `<tr><td>${new Date(item.createdAt).toLocaleString('fr-FR')}</td><td>${esc(item.carName)}</td><td><strong>${esc(item.name)}</strong><br><small>${esc(item.email)} ${esc(item.phone)}</small></td><td>${esc(item.amount)} ${esc(item.currency)}</td><td>${item.provider === 'stripe' ? 'Stripe' : 'Mamo Pay'}<br><small>${item.paymentType === 'full' ? 'Paiement intégral' : 'Acompte'}</small></td><td><span class="pill ${esc(item.status)}">${statusLabel[item.status] || (item.status === 'failed' ? 'Échec' : esc(item.status))}</span></td></tr>`).join('') || '<tr><td colspan="6">Aucune réservation pour le moment.</td></tr>';
     }
 
     function initializeCollapsiblePanels() {
@@ -858,7 +867,7 @@
     }
 
     function vehicleShareUrl(car) { return `${location.origin}/share/${encodeURIComponent(car.id)}`; }
-    function vehicleCaption(car) { return `${car.name} ${car.trim ? `· ${car.trim}` : ''}\n${car.year} · ${Number(car.price).toLocaleString('fr-FR')} TND\n${vehicleShareUrl(car)}`; }
+    function vehicleCaption(car) { return `${car.name} ${car.trim ? `· ${car.trim}` : ''}\n${car.year} · ${Number(car.price).toLocaleString('fr-FR')} AED\n${vehicleShareUrl(car)}`; }
     function vehicleImageUrl(car) {
       const source = car.images?.[0] || car.image;
       return /^\/uploads\//.test(source) ? new URL(source, location.origin).href : `https://images.unsplash.com/${encodeURIComponent(source)}?auto=format&fit=crop&w=1200&q=85`;
@@ -1069,12 +1078,13 @@
       $('vehicle-preview-media').innerHTML = source ? `<img src="${esc(source)}" alt="${esc($('f-name').value || 'Aperçu de l’annonce')}">` : '<span>Ajoutez vos photos</span>';
       $('vehicle-preview-name').textContent = $('f-name').value || 'Nom du véhicule';
       $('vehicle-preview-trim').textContent = $('f-trim').value;
-      const specs = [$('f-year').value, $('f-fuel').value, $('f-carOrigin').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`);
+      const seats = Number($('f-seats').value);
+      const specs = [$('f-year').value, $('f-fuel').value, Number.isInteger(seats) && seats > 0 ? `${seats} place${seats > 1 ? 's' : ''}` : '', $('f-carOrigin').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`);
       const color = $('f-color').value.trim();
       if (color) specs.push(colorMarkup(color));
       updateColorSwatch();
       $('vehicle-preview-specs').innerHTML = specs.join(' · ');
-      $('vehicle-preview-price').textContent = $('f-price').value ? `${Number($('f-price').value).toLocaleString('fr-FR')} TND` : '— TND';
+      $('vehicle-preview-price').textContent = $('f-price').value ? `${Number($('f-price').value).toLocaleString('fr-FR')} AED` : '— AED';
       $('vehicle-preview-status').textContent = statusLabel[$('f-status').value];
       $('vehicle-preview-status').className = 'pill ' + $('f-status').value;
     }
@@ -1168,7 +1178,10 @@
         clearSelectedPhotos();
         currentPhotoUrls = (car.images?.length ? car.images : [car.image]).filter(Boolean).map(imgUrl);
         editingId = editId;
-        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'color', 'price', 'fuel', 'carOrigin', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
+        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'seats', 'color', 'price', 'fuel', 'carOrigin', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
+        $('f-description').value = typeof car.description === 'string' ? car.description : (car.description?.fr || '');
+        $('f-equipment').value = typeof car.equipment === 'string' ? car.equipment : (car.equipment?.fr || '');
+        $('f-history').value = typeof car.history === 'string' ? car.history : (car.history?.fr || '');
         $('form-title').textContent = 'Modifier : ' + car.name; $('submit-car').textContent = 'Enregistrer les modifications';
         $('photo-help').textContent = 'Laissez vide pour conserver les photos actuelles. De nouvelles photos remplacent les anciennes.';
         $('photo-error').textContent = '';
@@ -1485,7 +1498,7 @@
       staticSiteRequest('/api/admin/static-site/publish', { method: 'POST' });
     });
     const siteForm = $('static-site-form');
-    const tnd = value => `${Math.round(value).toLocaleString('fr-FR')} TND`;
+    const aed = value => `${Math.round(value).toLocaleString('fr-FR')} AED`;
     function updateSitePreview() {
       for (const id of ['st-title', 'st-description']) {
         const counter = $(`${id}-count`), length = $(id).value.length, max = Number(counter.dataset.max);
@@ -1504,7 +1517,7 @@
       const num = id => Number($(id).value) || 0;
       const importFees = num('st-shipping-dubai') + num('st-shipping-suv') + 100000 * num('st-insurance-rate') / 100 + num('st-support-fee');
       const exportFees = num('st-export-dubai') + num('st-export-suv') + 100000 * num('st-export-insurance') / 100 + num('st-export-support') + num('st-export-customs');
-      $('rate-example').textContent = `Exemple, SUV de 100 000 TND depuis les Émirats : export ${tnd(importFees)} · export seul avec dédouanement ${tnd(exportFees)}`;
+      $('rate-example').textContent = `Exemple, SUV de 100 000 AED depuis les Émirats : export ${aed(importFees)} · export seul avec dédouanement ${aed(exportFees)}`;
     }
     const setSiteDirty = dirty => { $('static-site-dirty').textContent = dirty ? 'Modifications non enregistrées' : ''; $('static-site-dirty').classList.toggle('over', dirty); };
     siteForm.addEventListener('input', () => { updateSitePreview(); setSiteDirty(true); });
