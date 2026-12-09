@@ -481,9 +481,9 @@
         </div>
       </div>
       <form id="analytics-form">
-        <label for="ga-id">ID de mesure Google Analytics 4 (site vitrine statique)</label>
-        <input id="ga-id" maxlength="20" placeholder="G-XXXXXXXXXX" autocomplete="off" spellcheck="false">
-        <p class="help">Dans Google Analytics : Administration › Flux de données › Web. Une fois l’ID enregistré, le site vitrine affiche un bandeau de consentement et Google Analytics n’est chargé qu’après l’accord du visiteur. Laissez vide pour désactiver le suivi. Republiez ensuite le dossier front-office. <a href="https://analytics.google.com/" target="_blank" rel="noopener">Ouvrir Google Analytics ↗</a></p>
+        <label for="ga-id">Google Analytics / Tag Manager (toutes les pages)</label>
+        <input id="ga-id" maxlength="20" placeholder="GTM-5JZR3S3Q (par défaut)" autocomplete="off" spellcheck="false">
+        <p class="help">Le conteneur GTM-5JZR3S3Q est utilisé par défaut sur toutes les pages du site et du back-office. Le suivi démarre uniquement après le consentement du visiteur. Pour GA4, configurez et publiez dans Google Tag Manager une balise Google avec l’ID de mesure de votre flux. Vous pouvez remplacer l’ID ici par un autre conteneur GTM ou un ID GA4 (G-…). Un champ vide rétablit l’ID par défaut. Republiez ensuite le dossier front-office. <a href="https://analytics.google.com/" target="_blank" rel="noopener">Ouvrir Google Analytics ↗</a></p>
         <div class="actions"><button type="submit" id="save-analytics">Enregistrer et régénérer</button></div>
         <p class="msg" id="analytics-msg"></p>
       </form>
@@ -564,6 +564,7 @@
         params.set('section', activePage);
         history[pushHistory ? 'pushState' : 'replaceState']({}, '', `${location.pathname}?${params.toString()}`);
       }
+      window.dispatchEvent(new CustomEvent('admin-page-change', { detail: activePage }));
     }
 
     async function api(url, options = {}) {
@@ -1594,7 +1595,7 @@
       try {
         const saved = await api('/api/admin/analytics', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ measurementId: $('ga-id').value.trim() }) });
         $('ga-id').value = dashGaId = saved.measurementId;
-        message('analytics-msg', saved.measurementId ? 'Suivi activé sur le site vitrine. Republiez le dossier front-office pour le mettre en ligne.' : 'Suivi désactivé sur le site vitrine. Republiez le dossier front-office.', true);
+        message('analytics-msg', `Suivi configuré (${saved.measurementId}) sur toutes les pages. Republiez le dossier front-office pour mettre à jour la version statique.`, true);
       } catch (error) { message('analytics-msg', error.message); }
       finally { $('save-analytics').disabled = false; }
     });

@@ -79,24 +79,24 @@ app.get('/', async (req, res) => {
     siteUrl: settings.siteUrl || BASE_URL
   }));
 });
-const liveAdminPage = (req, res) => res.set('Cache-Control', 'no-store').type('html').send(staticSite.renderLiveAdmin());
-app.get('/admin', liveAdminPage);
-app.get('/allani', liveAdminPage);
+app.get('/allani', async (req, res) => res.set('Cache-Control', 'no-store').type('html').send(staticSite.renderLiveAdmin({ analytics: await readJson('analytics.json') })));
 app.get(['/info', '/info/'], async (req, res) => {
-  const documents = await storage.readMany(['social.json', 'static-site.json']);
+  const documents = await storage.readMany(['social.json', 'static-site.json', 'analytics.json']);
   const settings = staticSite.readSettings(documents['static-site.json']);
   res.set('Cache-Control', 'no-store').type('html').send(staticSite.renderLiveInfoPage({
     settings: documents['static-site.json'],
     social: documents['social.json'],
+    analytics: documents['analytics.json'],
     siteUrl: settings.siteUrl || BASE_URL
   }));
 });
 app.get(['/qrcode', '/qrcode/', '/qrcode/qr-code.svg'], async (req, res) => {
-  const documents = await storage.readMany(['social.json', 'static-site.json']);
+  const documents = await storage.readMany(['social.json', 'static-site.json', 'analytics.json']);
   const settings = staticSite.readSettings(documents['static-site.json']);
   const page = staticSite.renderLiveQrPage({
     settings: documents['static-site.json'],
     social: documents['social.json'],
+    analytics: documents['analytics.json'],
     siteUrl: settings.siteUrl || BASE_URL
   });
   res.set('Cache-Control', 'no-store');
@@ -550,7 +550,7 @@ app.get('/api/admin/analytics', requireAdmin, async (req, res) => res.json(stati
 
 app.put('/api/admin/analytics', requireAdmin, async (req, res) => {
   const measurementId = text(req.body?.measurementId, 20).toUpperCase();
-  if (measurementId && !staticSite.MEASUREMENT_ID_RE.test(measurementId)) return res.status(400).json({ error: 'ID de mesure invalide : format G-XXXXXXXXXX (Google Analytics 4).' });
+  if (measurementId && !staticSite.MEASUREMENT_ID_RE.test(measurementId)) return res.status(400).json({ error: 'ID invalide : format G-XXXXXXXXXX (Google Analytics 4) ou GTM-XXXXXXX (Google Tag Manager).' });
   await writeJson('analytics.json', { measurementId });
   await regenerateStaticSite();
   res.json(staticSite.readAnalytics(await readJson('analytics.json')));
@@ -851,7 +851,7 @@ async function start() {
   return new Promise((resolve, reject) => {
     const server = app.listen(PORT, () => {
       server.off('error', reject);
-      console.log(`ALLANI Auto : ${BASE_URL}  —  admin : ${BASE_URL}/admin (${storage.kind})`);
+      console.log(`ALLANI Auto : ${BASE_URL}  —  admin : ${BASE_URL}/allani (${storage.kind})`);
       resolve(server);
     });
     server.once('error', reject);

@@ -568,7 +568,11 @@
     html[lang="ar"] *{letter-spacing:0!important}
     html[lang="ar"] body,html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] button,html[lang="ar"] input,html[lang="ar"] select{font-family:'Cairo','DM Sans',sans-serif}
     html[lang="ar"] .brand{font-family:'Manrope',sans-serif}
-    html[dir="rtl"] .lucide-arrow-right,html[dir="rtl"] .lucide-arrow-up-right,html[dir="rtl"] .lucide-chevron-right{transform:scaleX(-1)}
+    html[lang="ar"] .price small,html[lang="ar"] .summary-total small{font-family:'Cairo','DM Sans',sans-serif;font-weight:600}
+    html[lang="ar"] .price small{font-size:14px}
+    html[lang="ar"] .purchase .price small{font-size:18px}
+    html[lang="ar"] .summary-total small{font-size:15px}
+    html[dir="rtl"] .lucide-arrow-right,html[dir="rtl"] .lucide-arrow-up-right,html[dir="rtl"] .crumb .lucide-chevron-right{transform:scaleX(-1)}
     html[dir="rtl"] .hero>img{transform:scaleX(-1)}
     html[dir="rtl"] .hero:after{background:linear-gradient(270deg,rgba(8,21,16,.91),rgba(8,21,16,.6) 40%,rgba(8,21,16,.02) 75%)}
     html[dir="rtl"] .hero-caption{right:auto;left:48px;border-left:0;border-right:1px solid #ffffff70;padding-left:0;padding-right:17px}
