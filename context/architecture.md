@@ -30,16 +30,17 @@ Vehicle prices and the configurable deposit default to AED.
   catalogue and social data from the API, renders the catalogue and vehicle
   details in the browser, and offers a deposit when a provider is configured.
   Navigation uses the `screen` query parameter.
-- [admin.html](../admin.html) is served at `/admin`. Its JavaScript calls the
-  API for vehicle, social, reservation and appointment management.
+- [admin.html](../admin.html) is the admin template rendered by the Node server
+  at `/allani`. Its JavaScript calls the `/api/admin/*` API for vehicle,
+  social, reservation and appointment management.
 - [i18n.js](../i18n.js) supplies the storefront translations and language
   selection.
 - [server.js](../server.js) implements routing, authentication, validation,
   image handling, persistence, payments and the Stripe webhook. `/share/:id`
   creates social preview metadata and redirects to a vehicle page.
-- The Node server's `/allani` serves the Prime Cars-themed live admin with the
-  same authenticated APIs as `/admin`. The generated `front-office/allani/`
-  directory remains a separate public demo for static hosting.
+- The Node server's `/allani` serves the Prime Cars-themed live admin. The
+  generated `front-office/allani/` directory remains a separate public demo for
+  static hosting.
 
 The server exposes only its explicitly registered routes and `/uploads`; it is
 not a general static server for the whole repository. It does not serve the
@@ -52,7 +53,7 @@ generated Prime Cars storefront at `/`.
 | Vehicles | PostgreSQL or [data/cars.json](../data/cars.json) | Catalogue, status and image references |
 | Social content | PostgreSQL or [data/social.json](../data/social.json) | Instagram/Facebook/TikTok accounts, post embeds and live configuration |
 | Static site settings | PostgreSQL or [data/static-site.json](../data/static-site.json) | Contact details, SEO settings and the homepage background image reference |
-| Analytics settings | PostgreSQL or `data/analytics.json` | GA4 Measurement ID for the generated showcase (empty = no tracking) |
+| Analytics settings | PostgreSQL or `data/analytics.json` | GA4 Measurement ID or Google Tag Manager container ID; defaults to `GTM-5JZR3S3Q` |
 | Reservations | PostgreSQL or `data/reservations.json` | Customer details, provider reference, deposit and status |
 | Appointments | PostgreSQL or `data/appointments.json` | Customer details, vehicle, date and status |
 | Uploaded photos | PostgreSQL or `uploads/` | Images served at `/uploads/` |
@@ -132,11 +133,12 @@ output through the admin API. It generates:
 
 - [front-office/index.html](../front-office/index.html): a Prime Cars
   storefront with embedded data and translations. The deposit form is hidden
-  because there is no payment server. When a GA4 Measurement ID is set, it
-  also inlines [front-office/analytics.js](../front-office/analytics.js): a
-  consent banner that loads Google Analytics only after the visitor accepts.
-  The back-office Google Analytics page currently shows demonstration
-  statistics only; it is not connected to the Google Analytics Data API.
+  because there is no payment server. It also inlines
+  [front-office/analytics.js](../front-office/analytics.js) on storefront,
+  info/QR and back-office pages. The consent banner loads GTM/GA4 only after
+  the visitor accepts. GTM defaults to `GTM-5JZR3S3Q`. The back-office
+  Analytics section still shows demo statistics and is not connected to the
+  Google Analytics Data API.
 - [front-office/allani/index.html](../front-office/allani/index.html): a
   public interactive demo with no real appointments or reservations. Changes
   remain in memory and disappear on refresh.
@@ -164,6 +166,7 @@ without committing secrets. The server loads `.env` when present.
 | `ADMIN_PASSWORD` | Initial admin password; administration login is disabled if shorter than 12 characters and no reset password exists |
 | `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM` | Password reset e-mail recipient, Resend API key and sender (default `Prime Cars <onboarding@resend.dev>`); reset is disabled when the e-mail or key is missing |
 | `DEPOSIT_AMOUNT`, `DEPOSIT_CURRENCY` | Deposit configuration |
+| `GA4_PROPERTY_ID`, `GA4_CREDENTIALS` / `GA4_CREDENTIALS_FILE` | Numeric GA4 property ID and service-account key (JSON, raw or base64, or file path) for the back-office statistics (`GET /api/admin/analytics/report?days=7\|30\|90`, [ga4-data.js](../ga4-data.js), 5-minute cache); without them the Analytics section shows demo data (zeros on localhost) |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Stripe checkout and optional signed webhook |
 | `MAMO_API_KEY`, `MAMO_ENV` | Mamo payment links and sandbox/production endpoint |
 

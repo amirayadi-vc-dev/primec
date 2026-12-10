@@ -11,9 +11,11 @@ const Stripe = require('stripe');
 const staticSite = require('./front-office/sync');
 const { parseSocialUrl, normalizeProfile, parseLivePlayer } = require('./social-links');
 const { storageFromEnvironment, IMAGE_NAME_RE, uploadNameFromUrl } = require('./storage');
+const { ga4FromEnvironment } = require('./ga4-data');
 
 const PORT = Number(process.env.PORT || 3000);
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const DEFAULT_QR_SITE_URL = 'https://primecar-uae-tunis.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim();
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
@@ -29,6 +31,9 @@ const HOLD_MINUTES = 30;
 if (ADMIN_PASSWORD.length < 12) console.warn('ADMIN_PASSWORD absent ou trop court (12 caractères min.) : espace admin désactivé.');
 
 const storage = storageFromEnvironment(__dirname);
+let ga4 = null, ga4Error = null;
+try { ga4 = ga4FromEnvironment(); }
+catch (error) { ga4Error = `Configuration GA4 invalide : ${error.message}`; console.error(ga4Error); }
 const readJson = name => storage.read(name);
 const writeJson = (name, value) => storage.write(name, value);
 const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -97,7 +102,7 @@ app.get(['/qrcode', '/qrcode/', '/qrcode/qr-code.svg'], async (req, res) => {
     settings: documents['static-site.json'],
     social: documents['social.json'],
     analytics: documents['analytics.json'],
-    siteUrl: settings.siteUrl || BASE_URL
+    siteUrl: settings.siteUrl || DEFAULT_QR_SITE_URL
   });
   res.set('Cache-Control', 'no-store');
   if (/\/qr-code\.svg\/?$/i.test(req.path)) return res.type('image/svg+xml').send(page.qrSvg);
@@ -547,6 +552,12 @@ app.post('/api/admin/static-site/publish', requireAdmin, async (req, res) => {
 });
 
 app.get('/api/admin/analytics', requireAdmin, async (req, res) => res.json(staticSite.readAnalytics(await readJson('analytics.json'))));
+
+app.get('/api/admin/analytics/report', requireAdmin, async (req, res) => {
+  if (!ga4) return res.json({ configured: false, error: ga4Error });
+  try { res.json(await ga4.report(Number(req.query.days) || 30)); }
+  catch (error) { res.status(error.status || 502).json({ error: error.message }); }
+});
 
 app.put('/api/admin/analytics', requireAdmin, async (req, res) => {
   const measurementId = text(req.body?.measurementId, 20).toUpperCase();

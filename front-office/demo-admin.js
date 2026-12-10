@@ -43,6 +43,7 @@ function createDemoAdminApi(initialSnapshot) {
       if (url === '/api/admin/reservations') return [];
       if (url === '/api/admin/static-site') return { settings: copy(snapshot.staticSite), generatedAt: null };
       if (url === '/api/admin/analytics') return copy(snapshot.analytics);
+      if (url.startsWith('/api/admin/analytics/report')) return { configured: false };
     }
 
     const carMatch = url.match(/^\/api\/admin\/cars(?:\/([^/]+))?$/);

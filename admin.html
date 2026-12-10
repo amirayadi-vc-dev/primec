@@ -50,7 +50,7 @@
     .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel-heading h2,.dashboard-head h2,.section-heading h2{margin:0}.panel-heading-extra{display:flex;align-items:center;gap:8px}.panel-toggle{width:38px;height:38px;display:grid;place-items:center;padding:0;background:white;color:var(--ink);border:1px solid var(--line)}.panel-toggle .chevron{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(225deg);transition:transform .18s ease}.panel-toggle[aria-expanded="false"] .chevron{transform:rotate(45deg)}
     #vehicle-list-section .panel-heading-extra{justify-content:flex-end}
     .wallpaper-settings{margin:0 0 18px}.wallpaper-preview{display:block;width:min(100%,560px);aspect-ratio:16/7;object-fit:cover;margin:8px 0;border:1px solid var(--line);border-radius:4px}.wallpaper-settings input{max-width:560px}.wallpaper-settings button{margin-top:8px}
-    .share-actions{display:flex;gap:6px}.share-actions button{padding:7px 9px;font-size:11px;white-space:nowrap}.demo-note{font-size:12px;color:var(--muted);margin:-7px 0 12px}.pill.demo{background:#eaf1f8;color:#315d7a}
+    .share-actions{display:flex;gap:6px}.share-actions button{padding:7px 9px;font-size:11px;white-space:nowrap}.demo-note{font-size:12px;color:var(--muted);margin:-7px 0 12px}.pill.demo{background:#eaf1f8;color:#315d7a}.pill.live{background:#e5f1ea;color:#205c47}.pill.error{background:#fbeaea;color:#9b2c2c}
     @media(max-width:760px){#app.admin-shell,#app.admin-shell.menu-collapsed{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.admin-sidebar,.admin-sidebar.menu-collapsed{z-index:10;min-height:0;height:auto;max-height:70vh;max-height:70dvh;padding:8px 14px;border-right:0;border-bottom:1px solid var(--line)}.sidebar-heading,.admin-sidebar.menu-collapsed .sidebar-heading{padding:2px 4px;border-bottom:0;justify-content:space-between}.admin-sidebar.menu-collapsed .sidebar-brand{display:block}.admin-nav{display:none;grid-template-columns:1fr 1fr;padding:8px 0 2px}.admin-sidebar.menu-open .admin-nav{display:grid}.admin-nav a{min-height:40px}.sidebar-label,.sidebar-site-link{display:none}.admin-content{padding:18px 16px;gap:16px}}
     @media(max-width:600px){.stats{grid-template-columns:1fr}.dashboard-head{align-items:flex-start;flex-direction:column}.card{padding:18px}header{padding:12px 16px}header h1{font-size:18px}header a{display:none}header #logout{margin-left:0!important;padding:7px 10px!important}}
     @media(max-width:380px){.admin-nav{grid-template-columns:1fr}.admin-content{padding:14px 12px}}
@@ -469,7 +469,7 @@
 
     <section class="card" id="analytics-section">
       <div class="section-heading"><h2>Google Analytics</h2><select class="ga-period" id="ga-period" aria-label="Période"><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="90">90 derniers jours</option></select></div>
-      <p class="ga-note"><span class="pill demo">Données démo</span><span>Statistiques fictives pour illustrer la page. Les vraies données de Google Analytics seront affichées ici une fois la connexion configurée.</span></p>
+      <p class="ga-note" id="ga-note"><span class="pill demo">Données démo</span><span>Statistiques fictives pour illustrer la page. Les vraies données de Google Analytics seront affichées ici une fois la connexion configurée.</span></p>
       <div class="stats ga-kpis" id="ga-kpis"></div>
       <div class="ga-chart"><h3>Visiteurs par jour</h3><div id="ga-chart"></div></div>
       <div class="ga-grid">
@@ -1533,6 +1533,8 @@
     updateSitePreview();
 
     // ---------- Google Analytics: fictitious, deterministic demo data until the GA connection is set up ----------
+    // Locally (localhost) the traffic is reset to zero so the demo figures are not mistaken for real visits.
+    const gaZeroTraffic = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname);
     function demoRandom(seed) {
       return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     }
@@ -1542,50 +1544,91 @@
         const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (days - 1 - index) - offset);
         const weekend = [0, 6].includes(date.getDay()) ? 1.25 : 1;
         const trend = 1 + (index / days) * 0.18 - offset / 400;
-        return { date, value: Math.round((95 + random() * 40) * weekend * trend) };
+        return { date, value: gaZeroTraffic ? 0 : Math.round((95 + random() * 40) * weekend * trend) };
       });
     }
-    const gaBars = rows => {
-      const total = rows.reduce((sum, [, value]) => sum + value, 0);
-      return rows.map(([label, value]) => `<li><span>${esc(label)}</span><span class="ga-track" aria-hidden="true"><span style="width:${(value / rows[0][1]) * 100}%"></span></span><strong>${Math.round((value / total) * 100)} %</strong></li>`).join('');
+    const GA_LABELS = { '(direct)': 'Accès direct', '(not set)': 'Non défini', google: 'Recherche Google', mobile: 'Mobile', desktop: 'Ordinateur', tablet: 'Tablette', smarttv: 'TV connectée' };
+    const gaRegion = (() => { try { return new Intl.DisplayNames(['fr'], { type: 'region' }); } catch { return null; } })();
+    const gaLabel = (label, country) => (country && /^[A-Z]{2}$/.test(label) && gaRegion?.of(label)) || GA_LABELS[label] || label;
+    const gaBars = (rows, country) => {
+      if (!rows.length) return '<li><span>Aucune donnée pour cette période</span></li>';
+      const total = rows.reduce((sum, [, value]) => sum + value, 0) || 1;
+      const top = Math.max(...rows.map(([, value]) => value)) || 1;
+      return rows.map(([label, value]) => `<li><span>${esc(gaLabel(label, country))}</span><span class="ga-track" aria-hidden="true"><span style="width:${(value / top) * 100}%"></span></span><strong>${Math.round((value / total) * 100)} %</strong></li>`).join('');
     };
     const gaNumber = value => Math.round(value).toLocaleString('fr-FR');
-    function renderAnalytics() {
-      const days = Number($('ga-period').value);
+    function demoReport(days) {
       const current = demoVisitors(days, 0);
-      const previous = demoVisitors(days, days);
       const sum = series => series.reduce((total, day) => total + day.value, 0);
-      const users = sum(current), previousUsers = sum(previous);
+      const users = sum(current), previousUsers = sum(demoVisitors(days, days));
+      const zero = rows => rows.map(([label, value]) => [label, gaZeroTraffic ? 0 : value]);
+      const pages = [['Accueil', '/', 0.27], ['Catalogue', '/?screen=catalogue', 0.21], ['Importation', '/?screen=livraison', 0.09]];
+      const carShares = [0.08, 0.06, 0.05, 0.04, 0.03];
+      cars.slice(0, carShares.length).forEach((car, index) => pages.push([car.name, `/?screen=vehicule&id=${car.id}`, carShares[index]]));
+      return {
+        totals: { users, sessions: users * 1.34, pageViews: users * 4.1, duration: gaZeroTraffic ? 0 : 161 },
+        previous: { users: previousUsers, sessions: previousUsers * 1.31, pageViews: previousUsers * 3.9, duration: gaZeroTraffic ? 0 : 152 },
+        daily: current,
+        pages: pages.sort((first, second) => second[2] - first[2]).map(([title, path, share]) => ({ title, path, views: users * 4.1 * share })),
+        sources: zero([['Recherche Google', 38], ['Accès direct', 22], ['Instagram', 17], ['Facebook', 11], ['WhatsApp', 8], ['Autres sites', 4]]),
+        devices: zero([['Mobile', 71], ['Ordinateur', 25], ['Tablette', 4]]),
+        countries: zero([['Tunisie', 58], ['France', 21], ['Émirats arabes unis', 14], ['Autres pays', 7]])
+      };
+    }
+    function setAnalyticsNote(kind, text) {
+      const pill = { live: ['live', 'Google Analytics'], demo: ['demo', 'Données démo'], error: ['error', 'Erreur'] }[kind];
+      $('ga-note').innerHTML = `<span class="pill ${pill[0]}">${pill[1]}</span><span>${esc(text)}</span>`;
+    }
+    function drawAnalytics(report) {
+      const { totals, previous } = report;
+      const current = report.daily.map(day => ({ date: day.date instanceof Date ? day.date : new Date(`${day.date}T00:00:00`), value: day.value }));
       const kpis = [
-        ['Visiteurs', users, previousUsers, gaNumber],
-        ['Sessions', users * 1.34, previousUsers * 1.31, gaNumber],
-        ['Pages vues', users * 4.1, previousUsers * 3.9, gaNumber],
-        ['Durée moyenne (min:s)', 161, 152, seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`]
+        ['Visiteurs', totals.users, previous.users, gaNumber],
+        ['Sessions', totals.sessions, previous.sessions, gaNumber],
+        ['Pages vues', totals.pageViews, previous.pageViews, gaNumber],
+        ['Durée moyenne (min:s)', Math.round(totals.duration), Math.round(previous.duration), seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`]
       ];
       $('ga-kpis').innerHTML = kpis.map(([label, value, before, format]) => {
-        const change = Math.round(((value - before) / before) * 100);
+        const change = before ? Math.round(((value - before) / before) * 100) : 0;
         return `<div class="stat"><span>${label}</span><strong>${format(value)}</strong><small><span class="ga-change ${change >= 0 ? 'up' : 'down'}">${change >= 0 ? '+' : ''}${change} %</span> vs période précédente</small></div>`;
       }).join('');
 
-      const max = Math.max(...current.map(day => day.value)) * 1.1;
-      const points = current.map((day, index) => [(index / (days - 1)) * 600, 180 - (day.value / max) * 170]);
-      const line = points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+      const last = Math.max(current.length - 1, 1);
+      const max = Math.max(...current.map(day => day.value)) * 1.1 || 1;
+      const line = current.map((day, index) => `${((index / last) * 600).toFixed(1)},${(180 - (day.value / max) * 170).toFixed(1)}`).join(' ');
       const dateLabel = date => date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
       $('ga-chart').innerHTML = `<svg viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="Visiteurs par jour">
           ${[45, 90, 135].map(y => `<line x1="0" x2="600" y1="${y}" y2="${y}" stroke="#e1e6e1" vector-effect="non-scaling-stroke"/>`).join('')}
           <polygon points="0,180 ${line} 600,180" fill="#205c47" fill-opacity=".08"/>
           <polyline points="${line}" fill="none" stroke="#205c47" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-        </svg><div class="ga-axis"><span>${dateLabel(current[0].date)}</span><span>${dateLabel(current[Math.floor(days / 2)].date)}</span><span>${dateLabel(current[days - 1].date)}</span></div>`;
+        </svg><div class="ga-axis"><span>${dateLabel(current[0].date)}</span><span>${dateLabel(current[Math.floor(current.length / 2)].date)}</span><span>${dateLabel(current[current.length - 1].date)}</span></div>`;
 
-      const pageViews = users * 4.1;
-      const pages = [['Accueil', '/', 0.27], ['Catalogue', '/?screen=catalogue', 0.21], ['Importation', '/?screen=livraison', 0.09]];
-      const carShares = [0.08, 0.06, 0.05, 0.04, 0.03];
-      cars.slice(0, carShares.length).forEach((car, index) => pages.push([car.name, `/?screen=vehicule&id=${car.id}`, carShares[index]]));
-      $('ga-pages').innerHTML = pages.sort((first, second) => second[2] - first[2])
-        .map(([title, path, share]) => `<tr><td><strong>${esc(title)}</strong><br><small>${esc(path)}</small></td><td>${gaNumber(pageViews * share)}</td></tr>`).join('');
-      $('ga-sources').innerHTML = gaBars([['Recherche Google', 38], ['Accès direct', 22], ['Instagram', 17], ['Facebook', 11], ['WhatsApp', 8], ['Autres sites', 4]]);
-      $('ga-devices').innerHTML = gaBars([['Mobile', 71], ['Ordinateur', 25], ['Tablette', 4]]);
-      $('ga-countries').innerHTML = gaBars([['Tunisie', 58], ['France', 21], ['Émirats arabes unis', 14], ['Autres pays', 7]]);
+      $('ga-pages').innerHTML = report.pages.length
+        ? report.pages.map(page => `<tr><td><strong>${esc(page.title || page.path)}</strong><br><small>${esc(page.path)}</small></td><td>${gaNumber(page.views)}</td></tr>`).join('')
+        : '<tr><td colspan="2">Aucune donnée pour cette période</td></tr>';
+      $('ga-sources').innerHTML = gaBars(report.sources);
+      $('ga-devices').innerHTML = gaBars(report.devices);
+      $('ga-countries').innerHTML = gaBars(report.countries, true);
+    }
+    let analyticsRequest = 0;
+    async function renderAnalytics() {
+      const days = Number($('ga-period').value);
+      const request = ++analyticsRequest;
+      let report = null, failure = '';
+      try {
+        report = await api(`/api/admin/analytics/report?days=${days}`);
+        if (!report.configured) { failure = report.error || ''; report = null; }
+      } catch (error) { failure = error.message; }
+      if (request !== analyticsRequest) return;
+      if (report) {
+        const updated = new Date(report.updatedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        setAnalyticsNote('live', `Données réelles de la propriété ${report.propertyId}, mises à jour à ${updated} (actualisation toutes les 5 minutes).`);
+        drawAnalytics(report);
+      } else {
+        if (failure) setAnalyticsNote('error', `${failure} Statistiques fictives affichées en attendant.`);
+        else setAnalyticsNote('demo', 'Statistiques fictives pour illustrer la page. Les vraies données de Google Analytics seront affichées ici une fois la connexion configurée.');
+        drawAnalytics(demoReport(days));
+      }
     }
     $('ga-period').addEventListener('change', renderAnalytics);
     $('analytics-form').addEventListener('submit', async event => {

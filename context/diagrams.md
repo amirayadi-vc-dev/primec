@@ -15,7 +15,7 @@ flowchart LR
     Assets[Google Fonts, Lucide CDN and Unsplash]
 
     subgraph App["Node.js / Express application"]
-        Pages["Storefront / and admin /admin or /allani"]
+        Pages["Storefront / and admin /allani"]
         API["Public and admin HTTP API"]
         Auth["In-memory sessions and login limits"]
         Files["PostgreSQL documents or local JSON files"]
@@ -41,7 +41,7 @@ flowchart LR
     Visitor -->|External UI resources| Assets
 ```
 
-On the Node server, `/allani` uses the same authenticated APIs as `/admin`.
+On the Node server, `/allani` uses the authenticated `/api/admin/*` APIs.
 The generated `front-office/allani/` remains a separate interactive static demo.
 
 ## Static generation and publishing

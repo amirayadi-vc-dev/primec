@@ -8,7 +8,7 @@ current prices, region availability and storage charges before deploying.
 ## Before deploying
 
 - Run `npm test` and review the actual storefront at `/` and live admin at
-  `/allani` or `/admin`. The static demo at `front-office/allani/` is public and
+  `/allani`. The static demo at `front-office/allani/` is public and
   must not be used as the real admin.
 - The first pre-deploy step runs `npm run db:seed`. With the Blueprint's
   `SEED_EMPTY_CATALOG=true`, a new database starts with no vehicles or vehicle

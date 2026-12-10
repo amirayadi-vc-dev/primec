@@ -7,7 +7,7 @@ réservation (acompte) est masqué.
 ## Back-office et vue statique
 
 Avec le serveur local (`npm start`), <http://localhost:3000/allani> est le back-office
-Prime Cars connecté aux mêmes données que `/admin`. Connectez-vous avec le mot de passe
+Prime Cars. Connectez-vous avec le mot de passe
 administrateur configuré pour ajouter des véhicules et des photos, modifier les réseaux
 sociaux et utiliser les autres formulaires. Copier `.env.example` vers `.env` et définir
 `ADMIN_PASSWORD` avec au moins 12 caractères avant de démarrer le serveur.
@@ -67,7 +67,7 @@ Ouvrir <https://app.netlify.com/drop> et déposer `index.html`.
 
 ## Modifier les données
 
-Depuis le back-office (`npm start`, puis <http://localhost:3000/admin?section=static-site>) :
+Depuis le back-office (`npm start`, puis <http://localhost:3000/allani?section=static-site>) :
 la section **Site vitrine** permet de modifier le téléphone, WhatsApp, l'e-mail, l'adresse publique,
 le titre, la description et l'image de fond de l'accueil. Pour changer l'image, choisissez
 un fichier JPG, PNG ou WebP (8 Mo maximum), vérifiez l'aperçu puis cliquez sur
@@ -142,13 +142,33 @@ Tester l'aperçu : <https://developers.facebook.com/tools/debug/> (bouton « Scr
 pour vider le cache de Facebook/WhatsApp).
 ## Google Analytics
 
-Page **Google Analytics** du back-office (<http://localhost:3000/admin?section=analytics>) :
-les statistiques affichées sont pour l'instant **fictives** (données démo), en attendant la connexion
-à l'API Google Analytics. Le champ « ID de mesure » (format `G-XXXXXXXXXX`, enregistré dans
-PostgreSQL ou `data/analytics.json`) active le suivi sur le site vitrine statique uniquement : un bandeau de
-consentement (FR / EN / AR) s'affiche, et Google Analytics n'est chargé qu'après « Accepter ».
-Le lien « Cookies » en pied de page permet de changer d'avis. Code du bandeau : `front-office/analytics.js`.
-ID vide = aucun suivi, aucun script ajouté. Republier le dossier après modification.
+Page **Google Analytics** du back-office (<http://localhost:3000/allani?section=analytics>) :
+le conteneur GTM `GTM-5JZR3S3Q` est configuré par défaut (PostgreSQL ou `data/analytics.json`).
+Le suivi couvre le site (accueil, catalogue, fiches véhicules, importation, `/info`, `/qr`, `/qrcode`)
+et les sections du back-office (`/allani`). Le bandeau de consentement (FR / EN / AR) s'affiche ;
+aucun tag n'est chargé avant « Accepter ». Le lien « Cookies » permet de changer d'avis.
+Un champ vide rétablit l'ID GTM par défaut. Code : `front-office/analytics.js`.
+
+Les statistiques affichées dans la section Analytics restent des données **démo** : cette page
+n'est pas connectée à l'API de rapports GA4. Les données réelles sont consultables dans Google Analytics.
+
+Chaque page vue envoie (paramètres GA4, ou variables `dataLayer` avec GTM) : `page_type`
+(`accueil`, `catalogue`, `vehicule`, `livraison`, `info`, `qrcode`, `admin`), `page_title` (Accueil,
+Catalogue, Importation, nom du véhicule ou section du back-office), `page_location`, `page_path`
+(avec `?screen=…&id=…`), `admin_section`, `vehicle_id` et `language`. Les sections du back-office
+envoient un événement de page virtuelle quand on navigue entre elles. Visiteurs, sessions, durée,
+sources, appareils et pays sont ensuite calculés automatiquement dans GA4.
+
+Dans GTM, publier une balise **Google Tag** avec l'ID `G-…` du flux GA4 et une balise événement
+GA4 déclenchée sur `virtual_page_view` pour les navigations du back-office. Ajouter les variables
+*Data Layer* `page_title`, `page_location`, `page_type`, `admin_section` et `vehicle_id` aux événements.
+Le fichier `docs/gtm-container-prime-cars.json` contient ces balises, déclencheurs et variables
+(ID `G-R735WZFMXR`) : GTM › Administration › Importer un conteneur › Fusionner.
+
+Pour afficher les vraies statistiques dans la section Analytics du back-office, renseigner
+`GA4_PROPERTY_ID` et `GA4_CREDENTIALS` (ou `GA4_CREDENTIALS_FILE`) dans `.env` : voir `.env.example`.
+Le compte de service doit avoir le rôle **Lecteur** sur la propriété GA4 et l'API
+*Google Analytics Data API* doit être activée dans son projet Google Cloud.
 
 ## Langues (FR / EN / عربي)
 
@@ -177,9 +197,9 @@ La génération produit aussi :
 Le QR code dépend de l'adresse publique du site (section **Site vitrine** ou
 `node front-office/sync.js https://votre-site`). Sans adresse, il pointe vers
 `https://example.com/info/` et la carte affiche un avertissement : ne pas l'imprimer.
-Sur le site Node, l'adresse du back-office est prioritaire ; à défaut, le QR code utilise
-`BASE_URL`. Pour Railway, configurez l'adresse publique `https://primec-dev.up.railway.app`
-dans **Site vitrine** (sans `/info`) ou comme `BASE_URL`.
+Sur le site Node, l'adresse du back-office est prioritaire ; à défaut, le QR code pointe vers
+`https://primecar-uae-tunis.com/info/`. Vous pouvez aussi configurer une autre adresse publique
+dans **Site vitrine** (sans `/info`).
 Pour publier ces pages, déployer le dossier `front-office` entier. Code : `info-page.js`.
 
 ## Logo et thème

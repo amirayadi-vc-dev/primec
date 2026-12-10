@@ -15,7 +15,7 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 const pooledUrl = process.env.TEST_DATABASE_URL_POOLED || databaseUrl;
 const execFileAsync = promisify(execFile);
 const fixtureFiles = [
-  'server.js', 'storage.js', 'admin.html', 'index.html', 'i18n.js', 'social-links.js',
+  'server.js', 'storage.js', 'ga4-data.js', 'admin.html', 'index.html', 'i18n.js', 'social-links.js',
   'front-office/sync.js', 'front-office/admin-i18n.js', 'front-office/contact.js',
   'front-office/analytics.js', 'front-office/demo-admin.js', 'front-office/assets/logo.jpg'
 ];

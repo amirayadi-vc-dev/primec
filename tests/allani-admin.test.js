@@ -10,7 +10,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const password = 'isolated-admin-test-password';
 const fixtureFiles = [
-  'server.js', 'storage.js', 'admin.html', 'index.html', 'i18n.js', 'social-links.js',
+  'server.js', 'storage.js', 'ga4-data.js', 'admin.html', 'index.html', 'i18n.js', 'social-links.js',
   'front-office/sync.js', 'front-office/admin-i18n.js', 'front-office/contact.js',
   'front-office/analytics.js', 'front-office/demo-admin.js', 'front-office/info-page.js', 'front-office/assets/logo.jpg'
 ];
@@ -190,10 +190,8 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.doesNotMatch(html, /#logout, #car-form \.actions/);
   assert.match(html, /class="light hidden" id="logout"/);
   assert.equal((await fetch(`${base}/allani/?section=social&lang=ar`)).status, 200);
-  const adminAlias = await fetch(`${base}/admin?section=add-car&lang=en`);
-  assert.equal(adminAlias.status, 200);
-  assert.equal(adminAlias.headers.get('cache-control'), 'no-store');
-  assert.equal(await adminAlias.text(), html);
+  assert.equal((await fetch(`${base}/admin`)).status, 404);
+  assert.equal((await fetch(`${base}/admin?section=add-car&lang=en`)).status, 404);
 
   for (const route of ['/info', '/info/']) {
     const info = await fetch(`${base}${route}`);
@@ -211,14 +209,14 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
     assert.equal(response.headers.get('cache-control'), 'no-store');
     const card = await response.text();
     assert.match(card, /Scannez-moi/);
-    assert.ok(card.includes(`QR code : ${base}/info/`));
+    assert.ok(card.includes('QR code : https://primecar-uae-tunis.com/info/'));
     assert.ok(card.includes('href="/qrcode/qr-code.svg"'));
   }
   const qrDownload = await fetch(`${base}/qrcode/qr-code.svg`);
   assert.equal(qrDownload.status, 200);
   assert.match(qrDownload.headers.get('content-type'), /^image\/svg\+xml/);
   assert.equal(qrDownload.headers.get('cache-control'), 'no-store');
-  assert.ok((await qrDownload.text()).includes(`QR code : ${base}/info/`));
+  assert.ok((await qrDownload.text()).includes('QR code : https://primecar-uae-tunis.com/info/'));
   assert.match((await fetch(`${base}/qrcode/qr-code.svg/`)).headers.get('content-type'), /^image\/svg\+xml/);
 
   assert.equal((await fetch(`${base}/api/admin/me`)).status, 401);
@@ -442,12 +440,28 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal((await restored.json()).settings.wallpaperImage, '');
   assert.match(await (await fetch(base)).text(), /photo-1492144534655-ae79c964c9d7/);
   assert.match(await fs.readFile(path.join(fixture, 'front-office', 'index.html'), 'utf8'), /photo-1492144534655-ae79c964c9d7/);
-  assert.equal((await request('/api/admin/analytics')).status, 200);
+  const defaultAnalytics = await request('/api/admin/analytics');
+  assert.equal(defaultAnalytics.status, 200);
+  assert.equal((await defaultAnalytics.json()).measurementId, 'GTM-5JZR3S3Q');
+  assert.equal((await (await request('/api/admin/analytics/report?days=30')).json()).configured, false);
+  const saveAnalytics = measurementId => request('/api/admin/analytics', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ measurementId }) });
+  assert.equal((await saveAnalytics('UA-12345')).status, 400);
+  assert.equal((await (await saveAnalytics('gtm-5jzr3s3q')).json()).measurementId, 'GTM-5JZR3S3Q');
+  const trackedSite = await fs.readFile(path.join(fixture, 'front-office', 'index.html'), 'utf8');
+  assert.match(trackedSite, /"measurementId":"GTM-5JZR3S3Q"/);
+  assert.match(trackedSite, /googletagmanager\.com\/gtm\.js/);
+  for (const page of ['info/index.html', 'qr/index.html', 'qrcode/index.html', 'allani/index.html']) assert.match(await fs.readFile(path.join(fixture, 'front-office', page), 'utf8'), /"measurementId":"GTM-5JZR3S3Q"/, page);
+  for (const route of ['/', '/info', '/qrcode', '/allani']) assert.match(await (await fetch(`${base}${route}`)).text(), /"measurementId":"GTM-5JZR3S3Q"/, route);
+  const resetAnalytics = await saveAnalytics('');
+  assert.equal(resetAnalytics.status, 200);
+  assert.equal((await resetAnalytics.json()).measurementId, 'GTM-5JZR3S3Q');
   const publish = await request('/api/admin/static-site/publish', { method: 'POST' });
   assert.equal(publish.status, 200, `${await publish.text()}\n${output}`);
   const snapshot = await fs.readFile(path.join(fixture, 'front-office', 'allani', 'index.html'), 'utf8');
   assert.match(snapshot, /const adminReadOnly = false;/);
   assert.match(snapshot, /const demoAdminApi = createDemoAdminApi\(/);
+  assert.match(snapshot, /"measurementId":"GTM-5JZR3S3Q"/);
+  assert.match(snapshot, /ID enregistré dans la démo uniquement\. Aucun suivi activé\./);
   assert.doesNotMatch(snapshot, /api\('\/api\/admin\/me'\)\.then\(showApp\)/);
   assert.match(snapshot, /Test car/);
   const logout = await request('/api/admin/logout', { method: 'POST' });
@@ -493,7 +507,7 @@ test('Mamo Pay supports both deposit and full car payment options', async contex
     }
     await fs.rm(fixture, { recursive: true, force: true });
   });
-  for (const name of ['server.js', 'storage.js', 'social-links.js', 'index.html', 'admin.html', 'i18n.js']) {
+  for (const name of ['server.js', 'storage.js', 'ga4-data.js', 'social-links.js', 'index.html', 'admin.html', 'i18n.js']) {
     await fs.copyFile(path.join(root, name), path.join(fixture, name));
   }
   await fs.cp(path.join(root, 'data'), path.join(fixture, 'data'), { recursive: true });

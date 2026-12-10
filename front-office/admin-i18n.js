@@ -281,6 +281,8 @@
     '90 derniers jours': ['Last 90 days', 'آخر 90 يومًا'],
     'Statistiques fictives pour illustrer la page. Les vraies données de Google Analytics seront affichées ici une fois la connexion configurée.': ['Fictitious statistics to illustrate the page. Real Google Analytics data will appear here once the connection is set up.', 'إحصاءات وهمية لتوضيح الصفحة. ستظهر بيانات Google Analytics الحقيقية هنا بعد إعداد الربط.'],
     'Visiteurs': ['Visitors', 'الزوار'],
+    'Erreur': ['Error', 'خطأ'],
+    'Aucune donnée pour cette période': ['No data for this period', 'لا توجد بيانات لهذه الفترة'],
     'Sessions': ['Sessions', 'الجلسات'],
     'Pages vues': ['Page views', 'مشاهدات الصفحات'],
     'Durée moyenne (min:s)': ['Average duration (min:s)', 'متوسط المدة (دقيقة:ثانية)'],
@@ -303,8 +305,8 @@
     'Pays': ['Countries', 'الدول'],
     'Tunisie': ['Tunisia', 'تونس'],
     'Autres pays': ['Other countries', 'دول أخرى'],
-    'ID de mesure Google Analytics 4 (site vitrine statique)': ['Google Analytics 4 measurement ID (static showcase site)', 'معرّف القياس في Google Analytics 4 (الموقع التعريفي الثابت)'],
-    'Dans Google Analytics : Administration › Flux de données › Web. Une fois l’ID enregistré, le site vitrine affiche un bandeau de consentement et Google Analytics n’est chargé qu’après l’accord du visiteur. Laissez vide pour désactiver le suivi. Republiez ensuite le dossier front-office.': ['In Google Analytics: Admin › Data streams › Web. Once the ID is saved, the showcase site shows a consent banner and Google Analytics only loads after the visitor agrees. Leave empty to disable tracking. Then republish the front-office folder.', 'في Google Analytics: الإدارة › مصادر البيانات › الويب. بعد حفظ المعرّف، يعرض الموقع شريط موافقة ولا يتم تحميل Google Analytics إلا بعد موافقة الزائر. اتركه فارغًا لإيقاف التتبع. ثم أعد نشر مجلد front-office.'],
+    'Google Analytics / Tag Manager (toutes les pages)': ['Google Analytics / Tag Manager (all pages)', 'Google Analytics / Tag Manager (كل الصفحات)'],
+    'Le conteneur GTM-5JZR3S3Q est utilisé par défaut sur toutes les pages du site et du back-office. Le suivi démarre uniquement après le consentement du visiteur. Pour GA4, configurez et publiez dans Google Tag Manager une balise Google avec l’ID de mesure de votre flux. Vous pouvez remplacer l’ID ici par un autre conteneur GTM ou un ID GA4 (G-…). Un champ vide rétablit l’ID par défaut. Republiez ensuite le dossier front-office.': ['GTM container GTM-5JZR3S3Q is used by default on every storefront and back-office page. Tracking starts only after visitor consent. For GA4, configure and publish a Google tag in Google Tag Manager with your stream measurement ID. You may replace the ID here with another GTM container or GA4 ID (G-…). An empty field restores the default ID. Then republish the front-office folder.', 'تُستخدم حاوية GTM-5JZR3S3Q افتراضيًا في جميع صفحات الموقع ولوحة الإدارة. يبدأ التتبع بعد موافقة الزائر فقط. لاستخدام GA4، اضبط وانشر علامة Google في Google Tag Manager باستخدام معرّف القياس لمصدر البيانات. يمكنك استبدال المعرّف هنا بحاوية GTM أخرى أو معرّف GA4 ‏(G-…). يؤدي ترك الحقل فارغًا إلى استعادة المعرّف الافتراضي. ثم أعد نشر مجلد front-office.'],
     'Ouvrir Google Analytics ↗': ['Open Google Analytics ↗', 'فتح Google Analytics ↗'],
     'Vue d’ensemble de l’activité et du catalogue': ['Activity and catalogue overview', 'نظرة عامة على النشاط والكتالوج'],
     'Mis à jour': ['Updated', 'آخر تحديث'],
@@ -441,6 +443,8 @@
     'Réseaux sociaux enregistrés. Pour le site vitrine statique, régénérez puis republiez le dossier front-office.': ['Social media saved. For the static showcase, regenerate and republish the front-office folder.', 'تم حفظ الشبكات الاجتماعية. للموقع الثابت، أعد إنشاء مجلد front-office ونشره.']
   });
   PATTERNS.unshift(
+    [/^Données réelles de la propriété (\d+), mises à jour à (.+) \(actualisation toutes les 5 minutes\)\.$/, (match, index) => [`Real data from property ${match[1]}, updated at ${match[2]} (refreshed every 5 minutes).`, `بيانات حقيقية من الخاصية ${match[1]}، محدّثة في ${match[2]} (تحديث كل 5 دقائق).`][index]],
+    [/^(.+) Statistiques fictives affichées en attendant\.$/, (match, index) => [`${match[1]} Showing fictitious statistics meanwhile.`, `${match[1]} تُعرض إحصاءات وهمية مؤقتًا.`][index]],
     [/^(\d+) \/ (\d+) caractères recommandés$/, (match, index) => [`${match[1]} / ${match[2]} recommended characters`, `${match[1]} / ${match[2]} حرفًا موصى به`][index]],
     [/^Exemple, SUV de 100 000 AED depuis les Émirats : export (.+) · export seul avec dédouanement (.+)$/, (match, index) => [`Example, 100,000 AED SUV from the UAE: export ${match[1]} · export only with customs ${match[2]}`, `مثال، سيارة SUV بقيمة 100 000 د.إ من الإمارات: التصدير ${match[1].replace('AED', 'د.إ')} · التصدير فقط مع التخليص ${match[2].replace('AED', 'د.إ')}`][index]],
     [/^Dernière génération : (.+)$/, (match, index) => [`Last generated: ${match[1]}`, `آخر إنشاء: ${match[1]}`][index]],

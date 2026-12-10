@@ -44,14 +44,23 @@ function readSettings(saved) {
   }
   return { ...DEFAULT_SETTINGS, ...saved, contact: { ...DEFAULT_SETTINGS.contact, ...saved.contact }, shipping: { ...DEFAULT_SETTINGS.shipping, ...saved.shipping }, exportShipping: { ...DEFAULT_SETTINGS.exportShipping, ...saved.exportShipping }, defaultWallpaperImage: DEFAULT_WALLPAPER };
 }
-// Google Analytics (back-office « Google Analytics » page, data/analytics.json); empty ID = no tracking.
-const MEASUREMENT_ID_RE = /^G-[A-Z0-9]{4,12}$/;
+// Google Analytics (back-office « Google Analytics » page, data/analytics.json).
+// GTM is the default; an explicit GA4 Measurement ID or GTM container ID can override it.
+const DEFAULT_MEASUREMENT_ID = 'GTM-5JZR3S3Q';
+const MEASUREMENT_ID_RE = /^(G-[A-Z0-9]{4,12}|GTM-[A-Z0-9]{4,12})$/;
 function readAnalytics(saved) {
   if (saved === undefined) {
     saved = {};
     try { saved = readJson('analytics.json'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
-  return { measurementId: MEASUREMENT_ID_RE.test(saved.measurementId || '') ? saved.measurementId : '' };
+  const measurementId = saved.measurementId || DEFAULT_MEASUREMENT_ID;
+  return { measurementId: MEASUREMENT_ID_RE.test(measurementId) ? measurementId : DEFAULT_MEASUREMENT_ID };
+}
+// Inlines the consent banner + GA4/GTM loader (front-office/analytics.js) into every public page.
+function injectAnalytics(html, analytics) {
+  if (!analytics?.measurementId) return html;
+  const analyticsScript = fs.readFileSync(path.join(OUT, 'analytics.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+  return html.replace('</head>', () => `  <script>\nwindow.SITE_ANALYTICS = ${JSON.stringify(analytics)};\n${analyticsScript}</script>\n</head>`);
 }
 
 async function readSnapshot(storage) {
@@ -248,10 +257,7 @@ function renderSite(options = {}, { live = false } = {}) {
   }
   const contactScript = fs.readFileSync(path.join(OUT, 'contact.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   html = html.replace('</head>', () => `  <script>\nwindow.SITE_CONTACT = ${JSON.stringify(CONTACT).replace(/</g, '\\u003c')};\nwindow.SITE_SHIPPING = ${JSON.stringify(settings.shipping)};\nwindow.SITE_EXPORT_SHIPPING = ${JSON.stringify(settings.exportShipping)};\n${contactScript}</script>\n</head>`);
-  if (analytics.measurementId) {
-    const analyticsScript = fs.readFileSync(path.join(OUT, 'analytics.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
-    html = html.replace('</head>', () => `  <script>\nwindow.SITE_ANALYTICS = ${JSON.stringify(analytics)};\n${analyticsScript}</script>\n</head>`);
-  }
+  html = injectAnalytics(html, analytics);
   html = html
     .replace(/#[0-9a-f]{6}(?=[0-9a-f]{2}\b|\b)/gi, color => COLOR_MAP[color.toLowerCase()] || color)
     .replace(/rgba\(8,21,16,/g, 'rgba(10,10,12,');
@@ -265,12 +271,12 @@ function renderLiveSite(options = {}) {
 function renderLiveInfoPage(options = {}) {
   const settings = readSettings(options.settings);
   const logo = `data:image/jpeg;base64,${fs.readFileSync(path.join(OUT, 'assets', 'logo.jpg')).toString('base64')}`;
-  return infoPage.renderInfoPage({
+  return injectAnalytics(infoPage.renderInfoPage({
     settings,
     social: options.social || readJson('social.json'),
     logo,
     siteUrl: (options.siteUrl || settings.siteUrl || '').replace(/\/$/, '')
-  });
+  }), readAnalytics(options.analytics));
 }
 
 function renderLiveQrPage(options = {}) {
@@ -278,10 +284,10 @@ function renderLiveQrPage(options = {}) {
   const logo = `data:image/jpeg;base64,${fs.readFileSync(path.join(OUT, 'assets', 'logo.jpg')).toString('base64')}`;
   const siteUrl = (options.siteUrl || settings.siteUrl || '').replace(/\/$/, '');
   const qrSvg = infoPage.renderQrSvg(infoPage.infoUrl(siteUrl), { logo });
-  const html = infoPage.renderQrCard({
+  const html = injectAnalytics(infoPage.renderQrCard({
     social: options.social || readJson('social.json'),
     logo, siteUrl, qrSvg, qrHref: '/qrcode/qr-code.svg'
-  });
+  }), readAnalytics(options.analytics));
   return { html, qrSvg };
 }
 
@@ -289,24 +295,25 @@ function generate(options = {}) {
   const { html, settings, analytics, data, siteUrl: SITE_URL, logo: LOGO } = renderSite(options);
   const i18n = fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   const demoSettings = { ...settings, wallpaperImage: options.wallpaperDataUrl || '' };
-  const admin = renderAdmin({ snapshot: { ...data, staticSite: demoSettings, analytics }, i18n, logo: LOGO });
+  const admin = renderAdmin({ snapshot: { ...data, staticSite: demoSettings, analytics }, i18n, logo: LOGO, analytics });
   fs.writeFileSync(path.join(OUT, 'index.html'), html);
   fs.mkdirSync(path.join(OUT, 'allani'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'allani', 'index.html'), admin);
   // « Link in bio » page + QR code pointing to it (front-office/info-page.js).
   const qrSvg = infoPage.renderQrSvg(infoPage.infoUrl(SITE_URL), { logo: LOGO });
   fs.mkdirSync(path.join(OUT, 'info'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'info', 'index.html'), infoPage.renderInfoPage({ settings, social: data.social, logo: LOGO, siteUrl: SITE_URL }));
+  fs.writeFileSync(path.join(OUT, 'info', 'index.html'), injectAnalytics(infoPage.renderInfoPage({ settings, social: data.social, logo: LOGO, siteUrl: SITE_URL }), analytics));
+  const qrCard = injectAnalytics(infoPage.renderQrCard({ social: data.social, logo: LOGO, siteUrl: SITE_URL, qrSvg }), analytics);
   fs.mkdirSync(path.join(OUT, 'qr'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'qr', 'qr-code.svg'), qrSvg);
-  fs.writeFileSync(path.join(OUT, 'qr', 'index.html'), infoPage.renderQrCard({ social: data.social, logo: LOGO, siteUrl: SITE_URL, qrSvg }));
+  fs.writeFileSync(path.join(OUT, 'qr', 'index.html'), qrCard);
   fs.mkdirSync(path.join(OUT, 'qrcode'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'qrcode', 'qr-code.svg'), qrSvg);
-  fs.writeFileSync(path.join(OUT, 'qrcode', 'index.html'), infoPage.renderQrCard({ social: data.social, logo: LOGO, siteUrl: SITE_URL, qrSvg }));
+  fs.writeFileSync(path.join(OUT, 'qrcode', 'index.html'), qrCard);
   return { generatedAt: new Date().toISOString() };
 }
 
-function renderAdmin({ snapshot, i18n, logo }) {
+function renderAdmin({ snapshot, i18n, logo, analytics }) {
   const isStatic = snapshot !== undefined;
   const staticAdminData = isStatic ? JSON.stringify(snapshot).replace(/</g, '\\u003c') : '';
   const demoApi = isStatic ? fs.readFileSync(path.join(OUT, 'demo-admin.js'), 'utf8').replace(/<\/script/gi, '<\\/script') : '';
@@ -335,8 +342,7 @@ function renderAdmin({ snapshot, i18n, logo }) {
     ['Réseaux sociaux enregistrés. Pour le site vitrine statique, régénérez puis republiez le dossier front-office.', 'Réseaux sociaux enregistrés dans la démo uniquement.'],
     ['Enregistrement effectué.', 'Modifications enregistrées dans la démo uniquement.'],
     ['Site vitrine régénéré. Republiez le dossier front-office pour le mettre en ligne.', 'Simulation terminée. Aucun fichier publié ni modifié.'],
-    ['Suivi activé sur le site vitrine. Republiez le dossier front-office pour le mettre en ligne.', 'ID enregistré dans la démo uniquement. Aucun suivi activé.'],
-    ['Suivi désactivé sur le site vitrine. Republiez le dossier front-office.', 'ID effacé dans la démo uniquement. Aucun suivi modifié.'],
+    ['Suivi configuré (${saved.measurementId}) sur toutes les pages. Republiez le dossier front-office pour mettre à jour la version statique.', 'ID enregistré dans la démo uniquement. Aucun suivi activé.'],
     ['Aperçu uniquement. L’annonce sera publiée après enregistrement.', 'Aperçu de démonstration. Aucune annonce ne sera publiée.'],
     ['Enregistrer et régénérer', 'Enregistrer dans la démo'],
     ['Enregistrer et régénérer', 'Enregistrer dans la démo'],
@@ -364,13 +370,13 @@ function renderAdmin({ snapshot, i18n, logo }) {
     if (!admin.includes(search)) throw new Error(`admin.html : code introuvable, mettre à jour sync.js : ${search}`);
     admin = admin.replace(search, () => replacement);
   }
-  return admin;
+  return injectAnalytics(admin, analytics);
 }
 
-function renderLiveAdmin() {
+function renderLiveAdmin(options = {}) {
   const i18n = fs.readFileSync(path.join(ROOT, 'i18n.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
   const logo = `data:image/jpeg;base64,${fs.readFileSync(path.join(OUT, 'assets', 'logo.jpg')).toString('base64')}`;
-  return renderAdmin({ i18n, logo });
+  return renderAdmin({ i18n, logo, analytics: readAnalytics(options.analytics) });
 }
 
 if (require.main === module) {

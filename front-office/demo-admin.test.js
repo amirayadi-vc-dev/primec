@@ -292,6 +292,9 @@ test('colour suggestions and vehicle labels translate without assigning swatches
   assert.equal(missing.textContent, 'To be confirmed');
   switchLanguage('ar');
   assert.equal(root.dir, 'rtl');
+  const injectedCss = document.head.childNodes.map(node => node.textContent).join('\n');
+  assert.match(injectedCss, /html\[dir="rtl"\] \.crumb \.lucide-chevron-right\{transform:scaleX\(-1\)\}/);
+  assert.doesNotMatch(injectedCss, /html\[dir="rtl"\] \.lucide-chevron-right\b/);
   assert.equal(known.textContent, 'أسود معدني');
   assert.equal(option('أبيض').childNodes[1].textContent, 'أبيض');
   assert.equal(custom.textContent, 'Bleu polaire satiné');
@@ -571,4 +574,34 @@ test('demo vehicles store, validate and clear seats, description, equipment and 
     assert.match(html, /id="detail-history"/);
     assert.doesNotMatch(html, /\bTND\b/);
   }
+});
+
+test('analytics sends a page view with details for each back-office section, without the URL hash', () => {
+  const listeners = {};
+  const on = (name, fn) => { (listeners[name] ||= []).push(fn); };
+  const fire = name => (listeners[name] || []).forEach(fn => fn());
+  const element = () => ({ dataset: {}, style: {}, append() {}, addEventListener() {}, setAttribute() {}, querySelector: () => element() });
+  const location = { origin: 'https://example.test', pathname: '/allani', search: '?section=dashboard', hash: '#reset=secret', href: 'https://example.test/allani?section=dashboard#reset=secret', hostname: 'example.test' };
+  const window = { SITE_ANALYTICS: { measurementId: 'GTM-5JZR3S3Q' }, addEventListener: on };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'analytics.js'), 'utf8'), {
+    window, location, URLSearchParams, Date, setTimeout,
+    localStorage: { getItem: () => 'granted', setItem() {} },
+    MutationObserver: class { observe() {} },
+    document: { documentElement: { lang: 'en' }, cookie: '', head: element(), body: element(), createElement: element, querySelector: () => null, addEventListener: on }
+  });
+  fire('DOMContentLoaded');
+  const views = () => window.dataLayer.filter(entry => entry.page_type);
+  assert.equal(views().length, 1);
+  assert.equal(views()[0].page_type, 'admin');
+  assert.equal(views()[0].page_title, 'Back-office · Tableau de bord');
+  assert.equal(views()[0].page_location, 'https://example.test/allani?section=dashboard');
+  assert.equal(views()[0].language, 'en');
+  fire('admin-page-change');
+  assert.equal(views().length, 1);
+  location.search = '?section=analytics';
+  fire('admin-page-change');
+  assert.equal(views().length, 2);
+  assert.equal(views()[1].event, 'virtual_page_view');
+  assert.equal(views()[1].admin_section, 'analytics');
+  assert.equal(views()[1].page_title, 'Back-office · Google Analytics');
 });
