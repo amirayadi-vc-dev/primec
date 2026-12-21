@@ -15,7 +15,7 @@ const { ga4FromEnvironment } = require('./ga4-data');
 
 const PORT = Number(process.env.PORT || 3000);
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
-const DEFAULT_QR_SITE_URL = 'https://primecar-uae-tunis.com';
+const DEFAULT_PUBLIC_SITE_URL = 'https://primecar-uae-tunis.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim();
 const RESEND_API_URL = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
@@ -81,7 +81,7 @@ app.get('/', async (req, res) => {
     settings: documents['static-site.json'],
     analytics: documents['analytics.json'],
     data: { cars: documents['cars.json'], social: documents['social.json'] },
-    siteUrl: settings.siteUrl || BASE_URL
+    siteUrl: settings.siteUrl || DEFAULT_PUBLIC_SITE_URL
   }));
 });
 app.get('/allani', async (req, res) => res.set('Cache-Control', 'no-store').type('html').send(staticSite.renderLiveAdmin({ analytics: await readJson('analytics.json') })));
@@ -92,17 +92,19 @@ app.get(['/info', '/info/'], async (req, res) => {
     settings: documents['static-site.json'],
     social: documents['social.json'],
     analytics: documents['analytics.json'],
-    siteUrl: settings.siteUrl || BASE_URL
+    siteUrl: settings.siteUrl || DEFAULT_PUBLIC_SITE_URL
   }));
 });
-app.get(['/qrcode', '/qrcode/', '/qrcode/qr-code.svg'], async (req, res) => {
+app.get(['/qrcode', '/qrcode/', '/qrcode/qr-code.svg', '/qrcode/:badge', '/qrcode/:badge/'], async (req, res) => {
+  if (req.params.badge && !Object.hasOwn(staticSite.QR_BADGES, req.params.badge)) return res.sendStatus(404);
   const documents = await storage.readMany(['social.json', 'static-site.json', 'analytics.json']);
   const settings = staticSite.readSettings(documents['static-site.json']);
   const page = staticSite.renderLiveQrPage({
     settings: documents['static-site.json'],
     social: documents['social.json'],
     analytics: documents['analytics.json'],
-    siteUrl: settings.siteUrl || DEFAULT_QR_SITE_URL
+    siteUrl: settings.siteUrl || DEFAULT_PUBLIC_SITE_URL,
+    name: req.params.badge ? staticSite.QR_BADGES[req.params.badge] : undefined
   });
   res.set('Cache-Control', 'no-store');
   if (/\/qr-code\.svg\/?$/i.test(req.path)) return res.type('image/svg+xml').send(page.qrSvg);
@@ -302,6 +304,7 @@ function unusedImages(cars, urls, wallpaperImage) {
 }
 
 const FUELS = ['Essence', 'Diesel', 'Hybride', 'Électrique'];
+const TRANSMISSIONS = ['Manuelle', 'Automatique'];
 const ORIGINS = ['France', 'Dubaï', 'Corée'];
 const REGIONAL_SPECS = ['GCC', 'Chinese', 'American', 'Canadian', 'European', 'Japanese', 'Korean', 'Other'];
 const KINDS = ['neuf', 'occasion'];
@@ -322,6 +325,10 @@ function validateCar(body) {
   if (body.carOrigin !== undefined) {
     if (typeof body.carOrigin !== 'string' || (body.carOrigin !== '' && !REGIONAL_SPECS.includes(body.carOrigin))) errors.push('Spécification régionale invalide.');
     else car.carOrigin = body.carOrigin;
+  }
+  if (body.transmission !== undefined) {
+    if (typeof body.transmission !== 'string' || (body.transmission !== '' && !TRANSMISSIONS.includes(body.transmission))) errors.push('Transmission invalide.');
+    else car.transmission = body.transmission;
   }
   if (body.seats !== undefined) {
     const raw = String(body.seats).trim();

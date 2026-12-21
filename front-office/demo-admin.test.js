@@ -91,6 +91,37 @@ test('demo vehicles keep their specification separate from location', async t =>
   assert.equal((await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form })).carOrigin, '');
 });
 
+test('demo vehicles save and clear manual or automatic transmission', async t => {
+  const api = createApi(initial);
+  t.after(() => api.dispose());
+  const form = carForm('Transmission test');
+  form.set('transmission', 'Manuelle');
+  const car = await api('/api/admin/cars', { method: 'POST', body: form });
+  assert.equal(car.transmission, 'Manuelle');
+  form.set('transmission', 'Automatique');
+  assert.equal((await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form })).transmission, 'Automatique');
+  form.delete('transmission');
+  assert.equal((await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form })).transmission, 'Automatique');
+  form.set('transmission', 'CVT');
+  await assert.rejects(api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form }), /Transmission invalide/);
+  assert.equal((await api('/api/cars')).find(item => item.id === car.id).transmission, 'Automatique');
+  form.set('transmission', '');
+  assert.equal((await api(`/api/admin/cars/${car.id}`, { method: 'PUT', body: form })).transmission, '');
+});
+
+test('storefront displays the configured transmission without assuming a legacy value', () => {
+  for (const file of [path.join(__dirname, '..', 'index.html'), path.join(__dirname, 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    const assignment = html.match(/document\.querySelector\('#specifications \.features > div:nth-child\(4\) strong'\)\.textContent = currentCar\.transmission \|\| 'À confirmer';/);
+    assert.ok(assignment);
+    for (const [car, expected] of [[{ transmission: 'Manuelle' }, 'Manuelle'], [{ transmission: 'Automatique' }, 'Automatique'], [{}, 'À confirmer']]) {
+      const element = { textContent: '' };
+      vm.runInNewContext(assignment[0], { currentCar: car, document: { querySelector: () => element } });
+      assert.equal(element.textContent, expected);
+    }
+  }
+});
+
 test('storefront shows the vehicle origin separately from its location, including legacy listings', () => {
   for (const file of [path.join(__dirname, '..', 'index.html'), path.join(__dirname, 'index.html')]) {
     const html = fs.readFileSync(file, 'utf8');

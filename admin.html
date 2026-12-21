@@ -274,6 +274,7 @@
           <small class="field-hint" id="color-help">Choisissez une couleur ou saisissez une teinte personnalisée.</small>
         </div>
         <div><label for="f-fuel">Motorisation</label><select id="f-fuel" name="fuel"><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Électrique</option></select></div>
+        <div><label for="f-transmission">Transmission</label><select id="f-transmission" name="transmission"><option value="">À confirmer</option><option>Manuelle</option><option>Automatique</option></select></div>
         <div><label for="f-carOrigin">Regional specs :</label><select id="f-carOrigin" name="carOrigin"><option value="">Select regional specs</option><option>GCC</option><option>Chinese</option><option>American</option><option>Canadian</option><option>European</option><option>Japanese</option><option>Korean</option><option>Other</option></select></div>
         <div><label for="f-origin">Localisation du véhicule</label><select id="f-origin" name="origin"><option value="France">France</option><option value="Dubaï">Émirats arabes unis</option><option value="Corée">Corée</option></select></div>
         <div><label for="f-kind">État</label><select id="f-kind" name="kind"><option value="occasion">Occasion</option><option value="neuf">Neuf</option></select></div>
@@ -1080,7 +1081,7 @@
       $('vehicle-preview-name').textContent = $('f-name').value || 'Nom du véhicule';
       $('vehicle-preview-trim').textContent = $('f-trim').value;
       const seats = Number($('f-seats').value);
-      const specs = [$('f-year').value, $('f-fuel').value, Number.isInteger(seats) && seats > 0 ? `${seats} place${seats > 1 ? 's' : ''}` : '', $('f-carOrigin').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`);
+      const specs = [$('f-year').value, $('f-fuel').value, $('f-transmission').value, Number.isInteger(seats) && seats > 0 ? `${seats} place${seats > 1 ? 's' : ''}` : '', $('f-carOrigin').value, $('f-origin').value].filter(Boolean).map(value => `<span>${esc(value)}</span>`);
       const color = $('f-color').value.trim();
       if (color) specs.push(colorMarkup(color));
       updateColorSwatch();
@@ -1179,7 +1180,7 @@
         clearSelectedPhotos();
         currentPhotoUrls = (car.images?.length ? car.images : [car.image]).filter(Boolean).map(imgUrl);
         editingId = editId;
-        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'seats', 'color', 'price', 'fuel', 'carOrigin', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
+        for (const key of ['brand', 'name', 'trim', 'year', 'km', 'power', 'seats', 'color', 'price', 'fuel', 'transmission', 'carOrigin', 'origin', 'kind', 'status']) $('f-' + key).value = car[key] ?? '';
         $('f-description').value = typeof car.description === 'string' ? car.description : (car.description?.fr || '');
         $('f-equipment').value = typeof car.equipment === 'string' ? car.equipment : (car.equipment?.fr || '');
         $('f-history').value = typeof car.history === 'string' ? car.history : (car.history?.fr || '');

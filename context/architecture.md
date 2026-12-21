@@ -106,6 +106,10 @@ to the configured storage immediately; the generated showcase must still be rege
 
 ## Reservation flow
 
+The storefront currently displays only Stripe deposit checkout when Stripe is
+configured. Mamo checkout and its full-payment option are hidden for now; the
+server still verifies existing Mamo payment returns.
+
 For an available vehicle, the server validates the customer and provider,
 checks for a recent pending reservation and records a hold within a storage
 mutation, then creates a hosted Stripe Checkout session or Mamo payment link. A pending

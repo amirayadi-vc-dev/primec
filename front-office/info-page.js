@@ -204,7 +204,7 @@ function renderInfoPage({ settings, social, logo, siteUrl }) {
 `;
 }
 
-function renderQrCard({ social, logo, siteUrl, qrSvg, qrHref = 'qr-code.svg' }) {
+function renderQrCard({ social, logo, siteUrl, qrSvg, qrHref = 'qr-code.svg', name = '' }) {
   const target = infoUrl(siteUrl);
   const shown = target.replace(/^https:\/\//, '').replace(/\/$/, '');
   const icons = socialAccounts(social).map(({ platform, label }) => `<span class="net ${platform}" title="${label}">${ICONS[platform]}</span>`).join('');
@@ -213,7 +213,7 @@ function renderQrCard({ social, logo, siteUrl, qrSvg, qrHref = 'qr-code.svg' }) 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Prime Cars · QR code à imprimer</title>
+  <title>Prime Cars · ${name ? `${esc(name)} · ` : ''}QR code à imprimer</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="${logo}">
   ${FONTS}
@@ -233,9 +233,11 @@ function renderQrCard({ social, logo, siteUrl, qrSvg, qrHref = 'qr-code.svg' }) 
     .scan{font-weight:800;font-size:17pt;letter-spacing:-.01em;margin-top:1mm}
     .scan span{color:#d90b10}
     .sub{color:#5f6167;font-size:8.5pt;margin-top:1mm;line-height:1.4}
+    .badge-name{font-size:12pt;font-weight:800;margin-top:2mm}
     .ar{font-family:"Segoe UI",Tahoma,sans-serif}
     .qr{margin:4mm 0 3mm;padding:2.5mm;border-radius:5mm;background:#fff;box-shadow:0 0 0 .5mm #ececef,0 6mm 14mm -8mm rgba(217,11,16,.45)}
     .qr svg{display:block;width:62mm;height:62mm}
+    .card.named .qr{margin:2mm 0}.card.named .qr svg{width:55mm;height:55mm}
     .nets{display:flex;gap:2.5mm;justify-content:center}
     .net{width:8mm;height:8mm;border-radius:2.4mm;display:grid;place-items:center;color:#fff}
     .net svg{width:4.6mm;height:4.6mm}
@@ -248,11 +250,12 @@ function renderQrCard({ social, logo, siteUrl, qrSvg, qrHref = 'qr-code.svg' }) 
 <body>
   <div class="toolbar"><button class="primary" type="button" onclick="print()">🖨️ Imprimer (A6)</button><a href="${esc(qrHref)}" download="prime-cars-qr-code.svg">⬇️ Télécharger le QR (SVG)</a><a href="${esc(siteUrl ? target : '../info/')}" target="_blank" rel="noopener">👀 Voir la page</a></div>
   ${siteUrl ? '' : `<p class="warn">⚠️ <b>Adresse du site non configurée :</b> ce QR code pointe vers <code>${esc(target)}</code>. Renseignez l’adresse publique dans le back-office (Site vitrine) ou lancez <code>node front-office/sync.js https://votre-site</code>, puis réimprimez.</p>`}
-  <article class="card">
+  <article class="card${name ? ' named' : ''}">
     <div class="top"><div class="logo" role="img" aria-label="Prime Cars"></div></div>
     <div class="body">
       <p class="scan">Scannez-moi <span>!</span></p>
       <p class="sub">Nos véhicules & réseaux sociaux · Our cars & socials<br><span class="ar" dir="rtl">سياراتنا وشبكاتنا الاجتماعية</span></p>
+      ${name ? `<p class="badge-name">${esc(name)}</p>` : ''}
       <div class="qr">${qrSvg}</div>
       <div class="nets">${icons}</div>
       <p class="url">${esc(shown)}</p>

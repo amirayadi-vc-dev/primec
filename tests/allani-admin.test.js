@@ -186,6 +186,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
     assert.match(html, new RegExp(`<option>${regionalSpec}</option>`));
   }
   assert.match(html, /id="f-origin" name="origin"/);
+  assert.match(html, /id="f-transmission" name="transmission"><option value="">À confirmer<\/option><option>Manuelle<\/option><option>Automatique<\/option>/);
   assert.doesNotMatch(html, /const snapshot = /);
   assert.doesNotMatch(html, /#logout, #car-form \.actions/);
   assert.match(html, /class="light hidden" id="logout"/);
@@ -199,7 +200,8 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
     assert.equal(info.headers.get('cache-control'), 'no-store');
     const infoHtml = await info.text();
     assert.match(infoHtml, /Prime Cars · Liens & réseaux sociaux/);
-    assert.ok(infoHtml.includes(`<meta property="og:url" content="${base}/info/">`));
+    assert.ok(infoHtml.includes('<meta property="og:url" content="https://primecar-uae-tunis.com/info/">'));
+    assert.ok(infoHtml.includes('<a class="cta" href="https://primecar-uae-tunis.com/">'));
     assert.match(infoHtml, /data:image\/jpeg;base64,/);
   }
 
@@ -218,6 +220,18 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal(qrDownload.headers.get('cache-control'), 'no-store');
   assert.ok((await qrDownload.text()).includes('QR code : https://primecar-uae-tunis.com/info/'));
   assert.match((await fetch(`${base}/qrcode/qr-code.svg/`)).headers.get('content-type'), /^image\/svg\+xml/);
+  for (const [slug, name] of [['fares-allani', 'Fares Allani'], ['adel-rjaibi', 'Adel Rjaibi']]) {
+    for (const suffix of ['', '/']) {
+      const badge = await fetch(`${base}/qrcode/${slug}${suffix}`);
+      assert.equal(badge.status, 200);
+      assert.equal(badge.headers.get('cache-control'), 'no-store');
+      const html = await badge.text();
+      assert.ok(html.includes(`<p class="badge-name">${name}</p>`));
+      assert.ok(html.includes('QR code : https://primecar-uae-tunis.com/info/'));
+      assert.ok(html.includes('href="/qrcode/qr-code.svg"'));
+    }
+  }
+  assert.equal((await fetch(`${base}/qrcode/unknown`)).status, 404);
 
   assert.equal((await fetch(`${base}/api/admin/me`)).status, 401);
   assert.equal((await fetch(`${base}/api/admin/cars`, { method: 'POST' })).status, 401);
@@ -241,6 +255,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   for (const [key, value] of Object.entries(carFields)) form.append(key, value);
   form.set('color', '  Noir métallisé  ');
   form.set('carOrigin', 'GCC');
+  form.set('transmission', 'Manuelle');
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=', 'base64');
   form.append('photos', new Blob([png], { type: 'image/png' }), 'test.png');
   const create = await request('/api/admin/cars', { method: 'POST', body: form });
@@ -249,6 +264,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal(car.name, 'Test car');
   assert.equal(car.color, 'Noir métallisé');
   assert.equal(car.carOrigin, 'GCC');
+  assert.equal(car.transmission, 'Manuelle');
   assert.equal(car.origin, 'France');
   assert.equal(car.images.length, 1);
   assert.equal((await fetch(base + car.image)).status, 200);
@@ -256,10 +272,23 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal(publicCar.id, car.id);
   assert.equal(publicCar.color, 'Noir métallisé');
   assert.equal(publicCar.carOrigin, 'GCC');
+  assert.equal(publicCar.transmission, 'Manuelle');
 
   const carUpdate = new FormData();
   for (const [key, value] of Object.entries(carFields)) carUpdate.set(key, value);
   const updateCar = () => request(`/api/admin/cars/${encodeURIComponent(car.id)}`, { method: 'PUT', body: carUpdate });
+  carUpdate.set('transmission', 'Automatique');
+  assert.equal((await (await updateCar()).json()).transmission, 'Automatique');
+  carUpdate.delete('transmission');
+  assert.equal((await (await updateCar()).json()).transmission, 'Automatique');
+  carUpdate.set('transmission', 'CVT');
+  const invalidTransmission = await updateCar();
+  assert.equal(invalidTransmission.status, 400);
+  assert.match((await invalidTransmission.json()).error, /Transmission invalide/);
+  assert.equal((await (await fetch(`${base}/api/cars`)).json())[0].transmission, 'Automatique');
+  carUpdate.set('transmission', '');
+  assert.equal((await (await updateCar()).json()).transmission, '');
+  carUpdate.delete('transmission');
   carUpdate.set('origin', 'Corée');
   const koreanUpdate = await updateCar();
   assert.equal(koreanUpdate.status, 200);
@@ -325,6 +354,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   const legacyCar = await legacyCreate.json();
   assert.equal(legacyCar.color, undefined);
   assert.equal(legacyCar.carOrigin, undefined);
+  assert.equal(legacyCar.transmission, undefined);
   assert.equal(legacyCar.origin, 'France');
   assert.equal((await request(`/api/admin/cars/${encodeURIComponent(legacyCar.id)}`, { method: 'DELETE' })).status, 200);
 
@@ -390,6 +420,15 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.ok(configuredCard.includes(configuredSvg.trim()));
   assert.ok((await fs.readFile(path.join(fixture, 'front-office', 'qrcode', 'index.html'), 'utf8')).includes(`QR code : ${configuredUrl}/info/`));
   assert.equal(await fs.readFile(path.join(fixture, 'front-office', 'qrcode', 'qr-code.svg'), 'utf8'), configuredSvg);
+  for (const [slug, name] of [['fares-allani', 'Fares Allani'], ['adel-rjaibi', 'Adel Rjaibi']]) {
+    const liveBadge = await (await fetch(`${base}/qrcode/${slug}`)).text();
+    assert.ok(liveBadge.includes(`<p class="badge-name">${name}</p>`));
+    assert.ok(liveBadge.includes(`QR code : ${configuredUrl}/info/`));
+    const staticBadge = await fs.readFile(path.join(fixture, 'front-office', 'qrcode', slug, 'index.html'), 'utf8');
+    assert.ok(staticBadge.includes(`<p class="badge-name">${name}</p>`));
+    assert.ok(staticBadge.includes(`QR code : ${configuredUrl}/info/`));
+    assert.ok(staticBadge.includes('href="../qr-code.svg"'));
+  }
   assert.equal((await updateSite(siteForm(null, { shippingFrance: '-1' }))).status, 400);
   assert.equal((await updateSite(siteForm(null, { insuranceRate: '101' }))).status, 400);
   const shippingUpdate = await updateSite(siteForm(null, { shippingFrance: '5100', shippingDubai: '9200', shippingSuv: '1800', insuranceRate: '1.5', supportFee: '1300' }));
@@ -558,11 +597,13 @@ test('Mamo Pay supports both deposit and full car payment options', async contex
     await new Promise(resolve => setTimeout(resolve, 100));
   }
 
-  // Storefront exposes both deposit and full payment options in HTML
+  // Mamo checkout is temporarily hidden, while existing payment links remain verifiable.
   const homeHtml = await (await fetch(`${base}/?screen=vehicule&id=mercedes`)).text();
-  assert.match(homeHtml, /data-payment-option="deposit"/);
-  assert.match(homeHtml, /data-payment-option="full"/);
-  assert.match(homeHtml, /Payer intégralement avec Mamo Pay/);
+  assert.match(homeHtml, /#reserve-box\{display:none\}/);
+  assert.match(homeHtml, /#reserve-box\.stripe-ready\{display:block\}/);
+  assert.match(homeHtml, /#reserve-box \.payment-options,#mamo-pay-btn,#full-summary,#mamo-pending-note\{display:none!important\}/);
+  assert.match(homeHtml, /reserveForm\.querySelector\('\[data-provider="mamo"\]'\)\.remove\(\)/);
+  assert.match(homeHtml, /if\(!config\.providers\.stripe\|\|currentCar\.status!=='available'\)return/);
 
   // Validation rejects invalid paymentType and full payment with non-Mamo provider
   const postReserve = body => fetch(`${base}/api/reserve`, {

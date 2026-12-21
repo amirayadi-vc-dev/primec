@@ -94,6 +94,8 @@ s'ouvrent sur leur plateforme ; Facebook conserve son lecteur intégré.
 Le bouton d'enregistrement et l'annulation indiquent les changements non enregistrés.
 
 La page **Ajouter un véhicule** regroupe identité, caractéristiques/prix et photos.
+La **Transmission** peut être définie sur Manuelle ou Automatique ; laissée vide,
+elle apparaît « À confirmer » sur la fiche, y compris pour les anciennes annonces.
 Le champ facultatif **Regional specs :** indique les spécifications régionales
 (GCC, Chinese, American, Canadian, European, Japanese, Korean ou Other).
 **Localisation du véhicule** indique où
@@ -193,6 +195,10 @@ La génération produit aussi :
 - `qrcode/index.html` et `qrcode/qr-code.svg` : la même carte et son QR code, accessibles
   à `/qrcode/` sur le site statique. Sur le site Node, `/qrcode` et `/qrcode/`
   affichent la carte à jour ; `/qrcode/qr-code.svg` permet de télécharger le QR code.
+- `qrcode/fares-allani/` et `qrcode/adel-rjaibi/` : deux cartes A6 individuelles,
+  portant respectivement les noms Fares Allani et Adel Rjaibi. Leurs QR codes
+  pointent tous deux vers la même page `/info/` et le SVG se télécharge depuis chaque carte.
+  Ces chemins fonctionnent aussi sur le site Node.
 
 Le QR code dépend de l'adresse publique du site (section **Site vitrine** ou
 `node front-office/sync.js https://votre-site`). Sans adresse, il pointe vers

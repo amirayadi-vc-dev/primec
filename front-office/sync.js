@@ -279,6 +279,8 @@ function renderLiveInfoPage(options = {}) {
   }), readAnalytics(options.analytics));
 }
 
+const QR_BADGES = Object.freeze({ 'fares-allani': 'Fares Allani', 'adel-rjaibi': 'Adel Rjaibi' });
+
 function renderLiveQrPage(options = {}) {
   const settings = readSettings(options.settings);
   const logo = `data:image/jpeg;base64,${fs.readFileSync(path.join(OUT, 'assets', 'logo.jpg')).toString('base64')}`;
@@ -286,7 +288,7 @@ function renderLiveQrPage(options = {}) {
   const qrSvg = infoPage.renderQrSvg(infoPage.infoUrl(siteUrl), { logo });
   const html = injectAnalytics(infoPage.renderQrCard({
     social: options.social || readJson('social.json'),
-    logo, siteUrl, qrSvg, qrHref: '/qrcode/qr-code.svg'
+    logo, siteUrl, qrSvg, qrHref: '/qrcode/qr-code.svg', name: options.name
   }), readAnalytics(options.analytics));
   return { html, qrSvg };
 }
@@ -310,6 +312,13 @@ function generate(options = {}) {
   fs.mkdirSync(path.join(OUT, 'qrcode'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'qrcode', 'qr-code.svg'), qrSvg);
   fs.writeFileSync(path.join(OUT, 'qrcode', 'index.html'), qrCard);
+  for (const [slug, name] of Object.entries(QR_BADGES)) {
+    const badgeDir = path.join(OUT, 'qrcode', slug);
+    fs.mkdirSync(badgeDir, { recursive: true });
+    fs.writeFileSync(path.join(badgeDir, 'index.html'), injectAnalytics(infoPage.renderQrCard({
+      social: data.social, logo: LOGO, siteUrl: SITE_URL, qrSvg, qrHref: '../qr-code.svg', name
+    }), analytics));
+  }
   return { generatedAt: new Date().toISOString() };
 }
 
@@ -402,4 +411,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { generate, renderLiveSite, renderLiveInfoPage, renderLiveQrPage, renderLiveAdmin, renderWallpaper, readSnapshot, readSettings, readAnalytics, MEASUREMENT_ID_RE, DEFAULT_SETTINGS };
+module.exports = { generate, renderLiveSite, renderLiveInfoPage, renderLiveQrPage, renderLiveAdmin, renderWallpaper, readSnapshot, readSettings, readAnalytics, MEASUREMENT_ID_RE, DEFAULT_SETTINGS, QR_BADGES };

@@ -66,6 +66,9 @@ function createDemoAdminApi(initialSnapshot) {
         if (fields.carOrigin !== undefined) {
           if (typeof fields.carOrigin !== 'string' || (fields.carOrigin !== '' && !regionalSpecs.includes(fields.carOrigin))) throw new Error('Spécification régionale invalide.');
         }
+        if (fields.transmission !== undefined && !['', 'Manuelle', 'Automatique'].includes(fields.transmission)) {
+          throw new Error('Transmission invalide.');
+        }
         if (fields.seats !== undefined) {
           const raw = String(fields.seats).trim();
           if (raw === '') fields.seats = null;
