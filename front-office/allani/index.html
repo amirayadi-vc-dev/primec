@@ -109,7 +109,6 @@
     .ga-bars{display:grid;gap:9px;padding:0;margin:0;list-style:none}.ga-bars li{display:grid;grid-template-columns:minmax(90px,1fr) minmax(50px,1.3fr) 44px;align-items:center;gap:10px;font-size:12px}
     .ga-track{display:block;height:7px;background:#eef0ee;border-radius:4px;overflow:hidden}.ga-track span{display:block;height:100%;background:var(--green);border-radius:inherit}.ga-bars strong{text-align:end}
     .ga-pages td:last-child,.ga-pages th:last-child{text-align:end}.ga-pages small{color:var(--muted)}
-    #analytics-form{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}#analytics-form input{max-width:320px}
     @media(max-width:900px){.ga-grid{grid-template-columns:minmax(0,1fr)}.ga-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.ga-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ga-note{align-items:flex-start;flex-direction:column}}
     @media(max-width:700px){.share-actions{flex-direction:column}.share-actions button{width:100%}.panel-heading-extra{gap:5px}}
@@ -1007,9 +1006,6 @@
     'Pays': ['Countries', 'الدول'],
     'Tunisie': ['Tunisia', 'تونس'],
     'Autres pays': ['Other countries', 'دول أخرى'],
-    'Google Analytics / Tag Manager (toutes les pages)': ['Google Analytics / Tag Manager (all pages)', 'Google Analytics / Tag Manager (كل الصفحات)'],
-    'Le conteneur GTM-5JZR3S3Q est utilisé par défaut sur toutes les pages du site et du back-office. Le suivi démarre uniquement après le consentement du visiteur. Pour GA4, configurez et publiez dans Google Tag Manager une balise Google avec l’ID de mesure de votre flux. Vous pouvez remplacer l’ID ici par un autre conteneur GTM ou un ID GA4 (G-…). Un champ vide rétablit l’ID par défaut. Republiez ensuite le dossier front-office.': ['GTM container GTM-5JZR3S3Q is used by default on every storefront and back-office page. Tracking starts only after visitor consent. For GA4, configure and publish a Google tag in Google Tag Manager with your stream measurement ID. You may replace the ID here with another GTM container or GA4 ID (G-…). An empty field restores the default ID. Then republish the front-office folder.', 'تُستخدم حاوية GTM-5JZR3S3Q افتراضيًا في جميع صفحات الموقع ولوحة الإدارة. يبدأ التتبع بعد موافقة الزائر فقط. لاستخدام GA4، اضبط وانشر علامة Google في Google Tag Manager باستخدام معرّف القياس لمصدر البيانات. يمكنك استبدال المعرّف هنا بحاوية GTM أخرى أو معرّف GA4 ‏(G-…). يؤدي ترك الحقل فارغًا إلى استعادة المعرّف الافتراضي. ثم أعد نشر مجلد front-office.'],
-    'Ouvrir Google Analytics ↗': ['Open Google Analytics ↗', 'فتح Google Analytics ↗'],
     'Vue d’ensemble de l’activité et du catalogue': ['Activity and catalogue overview', 'نظرة عامة على النشاط والكتالوج'],
     'Mis à jour': ['Updated', 'آخر تحديث'],
     'Actions rapides': ['Quick actions', 'إجراءات سريعة'],
@@ -1039,7 +1035,6 @@
     'véhicule avec moins de 2 photos': ['vehicle with fewer than 2 photos', 'سيارة بأقل من صورتين'],
     'véhicules avec moins de 2 photos': ['vehicles with fewer than 2 photos', 'سيارات بأقل من صورتين'],
     'E-mail de contact du site vitrine à personnaliser': ['Showcase site contact e-mail needs updating', 'يجب تخصيص البريد الإلكتروني للتواصل في الموقع التعريفي'],
-    'Google Analytics n’est pas encore configuré': ['Google Analytics is not set up yet', 'لم يتم إعداد Google Analytics بعد'],
     'Tout est en ordre.': ['Everything is in order.', 'كل شيء على ما يرام.'],
     'Prochains rendez-vous': ['Next appointments', 'المواعيد التالية'],
     'Dernières réservations': ['Latest reservations', 'أحدث الحجوزات'],
@@ -1846,13 +1841,6 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
           </div>
         </div>
       </div>
-      <form id="analytics-form">
-        <label for="ga-id">Google Analytics / Tag Manager (toutes les pages)</label>
-        <input id="ga-id" maxlength="20" placeholder="GTM-5JZR3S3Q (par défaut)" autocomplete="off" spellcheck="false">
-        <p class="help">Le conteneur GTM-5JZR3S3Q est utilisé par défaut sur toutes les pages du site et du back-office. Le suivi démarre uniquement après le consentement du visiteur. Pour GA4, configurez et publiez dans Google Tag Manager une balise Google avec l’ID de mesure de votre flux. Vous pouvez remplacer l’ID ici par un autre conteneur GTM ou un ID GA4 (G-…). Un champ vide rétablit l’ID par défaut. Republiez ensuite le dossier front-office. <a href="https://analytics.google.com/" target="_blank" rel="noopener">Ouvrir Google Analytics ↗</a></p>
-        <div class="actions"><button type="submit" id="save-analytics">Enregistrer dans la démo</button></div>
-        <p class="msg" id="analytics-msg"></p>
-      </form>
     </section>
 
     <section class="card" id="reservations-section">
@@ -2242,7 +2230,6 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
       renderSocial(await api('/api/social'));
       renderStaticSite(await api('/api/admin/static-site'));
       renderAnalytics();
-      $('ga-id').value = dashGaId = (await api('/api/admin/analytics')).measurementId || '';
       reservations = await api('/api/admin/reservations');
       renderReservations();
       appointments = await api('/api/admin/appointments');
@@ -2255,7 +2242,6 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
     const MONTHS = ['Jan.', 'Fév.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
     const reservationStatusLabel = { pending: 'En attente', paid: 'Payé', failed: 'Échec' };
     let dashContactEmail = '';
-    let dashGaId = '';
     const formatMoney = (value, currency = 'AED') => `${Math.round(Number(value) || 0).toLocaleString('fr-FR')} ${currency}`;
 
     function countBy(items, key) {
@@ -2319,7 +2305,6 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
       addAlert(cars.filter(car => !String(car.description?.fr || '').trim()).length, 'véhicule sans description', 'véhicules sans description', 'vehicles');
       addAlert(cars.filter(car => (car.images?.length || (car.image ? 1 : 0)) < 2).length, 'véhicule avec moins de 2 photos', 'véhicules avec moins de 2 photos', 'vehicles');
       if (!dashContactEmail || dashContactEmail === 'contact@example.com') alerts.push('<li><a data-admin-page="static-site" href="?section=static-site"><i></i><span>E-mail de contact du site vitrine à personnaliser</span></a></li>');
-      if (!dashGaId) alerts.push('<li><a class="info" data-admin-page="analytics" href="?section=analytics"><i></i><span>Google Analytics n’est pas encore configuré</span></a></li>');
       $('dash-alerts').innerHTML = alerts.join('') || '<li class="all-good">Tout est en ordre.</li>';
 
       $('dash-upcoming').innerHTML = upcoming.slice(0, 5).map(item => {
@@ -3176,18 +3161,6 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
         $('ga-note').textContent = 'Impossible d’accéder aux données Google Analytics.';
       }
     }
-    $('analytics-form').addEventListener('submit', async event => {
-      event.preventDefault();
-      $('save-analytics').disabled = true;
-      message('analytics-msg', 'Régénération en cours…', true);
-      try {
-        const saved = await api('/api/admin/analytics', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ measurementId: $('ga-id').value.trim() }) });
-        $('ga-id').value = dashGaId = saved.measurementId;
-        message('analytics-msg', `ID enregistré dans la démo uniquement. Aucun suivi activé.`, true);
-      } catch (error) { message('analytics-msg', error.message); }
-      finally { $('save-analytics').disabled = false; }
-    });
-
     $('f-year').placeholder = new Date().getFullYear();
     updateCarPreview();
     initializeCollapsiblePanels();

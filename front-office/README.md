@@ -167,11 +167,13 @@ pour vider le cache de Facebook/WhatsApp).
 ## Google Analytics
 
 Page **Google Analytics** du back-office (<http://localhost:3000/allani?section=analytics>) :
-le conteneur GTM `GTM-5JZR3S3Q` est configuré par défaut (PostgreSQL ou `data/analytics.json`).
+elle affiche les statistiques sans proposer de réglage de l'ID de suivi aux gestionnaires.
+Le conteneur GTM `GTM-5JZR3S3Q` reste configuré par défaut (PostgreSQL ou `data/analytics.json`).
 Le suivi couvre le site (accueil, catalogue, fiches véhicules, importation, `/info`, `/qr`, `/qrcode`)
 et les sections du back-office (`/allani`). Le bandeau de consentement (FR / EN / AR) s'affiche ;
 aucun tag n'est chargé avant « Accepter ». Le lien « Cookies » permet de changer d'avis.
-Un champ vide rétablit l'ID GTM par défaut. Code : `front-office/analytics.js`.
+Le réglage de l'ID reste disponible via `PUT /api/admin/analytics` pour la maintenance technique ;
+un ID vide rétablit le conteneur par défaut. Code : `front-office/analytics.js`.
 
 La section Analytics affiche les données réelles des 30 derniers jours quand l'API de rapports GA4
 est configurée et que des données sont disponibles. Sinon, elle affiche un message d'indisponibilité

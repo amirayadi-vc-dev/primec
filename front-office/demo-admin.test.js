@@ -25,6 +25,16 @@ const carForm = (name, photos = []) => {
   return body;
 };
 
+test('admin analytics pages show reports without tracking configuration controls', () => {
+  for (const file of [path.join(__dirname, '..', 'admin.html'), path.join(__dirname, 'allani', 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, /id="ga-report"/);
+    assert.match(html, /\/api\/admin\/analytics\/report\?days=30/);
+    assert.doesNotMatch(html, /id="analytics-form"|id="ga-id"|id="save-analytics"/);
+    assert.doesNotMatch(html, /if \(!dashGaId\)/);
+  }
+});
+
 test('vehicles and photos can be created, edited and deleted without changing the snapshot', async t => {
   const api = createApi(initial);
   t.after(() => api.dispose());
