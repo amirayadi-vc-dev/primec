@@ -74,8 +74,6 @@
     'Découvrir tout le catalogue': ['See the full catalogue', 'اكتشف الكتالوج كاملًا'],
     'Suivez-nous.': ['Follow us.', 'تابعونا.'],
     'Nos derniers arrivages, en posts et en reels.': ['Our latest arrivals, in posts and reels.', 'أحدث وصولاتنا، في منشورات ومقاطع ريلز.'],
-    'Publication de test': ['Test post', 'منشور تجريبي'],
-    'Découvrir ce véhicule': ['Discover this vehicle', 'اكتشف هذه السيارة'],
     'Vous choisissez. Nous organisons.': ['You choose. We organise.', 'أنت تختار. ونحن ننظّم.'],
     "D'ailleurs à chez vous.": ['From abroad to your door.', 'من الخارج إلى باب بيتك.'],
     "Achat, transport et formalités : votre projet d'importation prend forme.": ['Purchase, shipping and paperwork: your import project takes shape.', 'الشراء والنقل والإجراءات: مشروع استيرادك يتجسّد.'],
@@ -288,8 +286,6 @@
     // Footer
     'France · Dubaï · Tunis': ['France · United Arab Emirates · Tunis', 'فرنسا · الإمارات العربية المتحدة · تونس'],
     'Neuf & occasion. Une nouvelle façon de prendre la route.': ['New & used. A new way to hit the road.', 'جديدة ومستعملة. طريقة جديدة للانطلاق على الطريق.'],
-    'Concept de marque · 2026': ['Brand concept · 2026', 'مفهوم العلامة · 2026'],
-    "MAQUETTE DE DÉMONSTRATION — Annonces et prix illustratifs. Photographies d'ambiance Unsplash, non contractuelles et non représentatives des configurations annoncées. Importation soumise à éligibilité et réglementation.": ['DEMO MOCK-UP — Listings and prices are illustrative. Unsplash mood photos, non-contractual and not representative of the listed configurations. Importing is subject to eligibility and regulations.', 'نموذج تجريبي — الإعلانات والأسعار توضيحية. صور Unsplash للإيحاء فقط، غير تعاقدية ولا تمثّل المواصفات المعلنة. يخضع الاستيراد للأهلية والتشريعات.'],
     // Messages
     'Véhicule ajouté à votre sélection pour cette session.': ['Vehicle added to your selection for this session.', 'أُضيفت السيارة إلى اختيارك لهذه الجلسة.'],
     'Véhicule retiré de votre sélection.': ['Vehicle removed from your selection.', 'أُزيلت السيارة من اختيارك.'],
@@ -410,9 +406,7 @@
     [new RegExp(`^À partir de ${NUM} AED$`), (m, i) => [`From ${m[1]} AED`, `ابتداءً من ${isolateNumber(m[1])} د.إ`][i]],
     [new RegExp(`^${NUM} AED · (\\d{4})$`), (m, i) => [`${m[1]} AED · ${m[2]}`, `${isolateNumber(m[1])} د.إ · ${isolateNumber(m[2])}`][i]],
     [new RegExp(`^(.*) · (\\d{4}) · ${NUM} km · (.+)$`), (m, i, word) => [`${m[1]} · ${m[2]} · ${m[3]} km · ${word(m[4])}`, `${m[1]} · ${isolateNumber(m[2])} · ${isolateNumber(m[3])} كم · ${word(m[4])}`][i]],
-    [/^APERÇU DÉMO · (Instagram|Facebook) · (.+)$/, (m, i) => [`DEMO PREVIEW · ${m[1]} · ${m[2]}`, `معاينة تجريبية · ${m[1]} · ${m[2]}`][i]],
     [/^(Démo · )?(Instagram|Facebook|TikTok) · (Post|Reel|Vidéo|Page et publications)$/, (m, i) => `${m[1] ? ['Demo · ', 'تجريبي · '][i] : ''}${m[2]} · ${POST_TYPES[m[3]][i]}`],
-    [/^(.+)\. Votre prochain départ commence ici\. Contactez-nous pour en savoir plus\.$/, (m, i) => [`${m[1]}. Your next ride starts here. Contact us to find out more.`, `${m[1]}. انطلاقتك القادمة تبدأ من هنا. تواصل معنا لمعرفة المزيد.`][i]],
     [/^Voir (.+)$/, (m, i) => [`View ${m[1]}`, `عرض ${m[1]}`][i]],
     [/^Sauvegarder (.+)$/, (m, i) => [`Save ${m[1]}`, `حفظ ${m[1]}`][i]],
     [/^Découvrir (.+)$/, (m, i) => [`Discover ${m[1]}`, `اكتشف ${m[1]}`][i]],

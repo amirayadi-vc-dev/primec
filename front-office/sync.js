@@ -64,7 +64,7 @@ function injectAnalytics(html, analytics) {
 }
 
 async function readSnapshot(storage) {
-  const documents = await storage.readMany(['cars.json', 'social.json', 'static-site.json', 'analytics.json']);
+  const documents = await storage.readMany(['cars.json', 'social.json', 'meta-feed.json', 'static-site.json', 'analytics.json']);
   const settings = readSettings(documents['static-site.json']);
   if (typeof settings.wallpaperImage !== 'string') throw new Error('Image de fond invalide dans les réglages du site.');
   let wallpaperDataUrl = '';
@@ -78,7 +78,7 @@ async function readSnapshot(storage) {
     wallpaperDataUrl = `data:${image.mimeType};base64,${image.bytes.toString('base64')}`;
   }
   return {
-    data: { cars: documents['cars.json'], social: documents['social.json'] },
+    data: { cars: documents['cars.json'], social: require('../meta-feed').mergeSocial(documents['social.json'], documents['meta-feed.json']) },
     settings,
     analytics: documents['analytics.json'],
     wallpaperDataUrl
@@ -230,14 +230,14 @@ function renderSite(options = {}, { live = false } = {}) {
     ]),
     // Rebranding: ALLANI Auto -> Prime Cars, with the PrimeCar logo
     ['<span class="brandmark"><b></b><b></b></span>ALLANI<small>AUTO</small>', '<span class="logo-img brand-logo" aria-hidden="true"></span>'],
-    ['<a href="?screen=accueil" style="font-family:Manrope;font-size:17px;font-weight:800;color:var(--ink)">ALLANI <span style="font-size:9px;font-weight:500">AUTO</span></a>', '<a href="?screen=accueil" class="logo-img footer-logo" aria-label="ALLANI Auto, accueil"></a>'],
+    ['<a href="?screen=accueil" style="font-family:Manrope;font-size:17px;font-weight:800;color:var(--ink)">PRIME CARS</a>', '<a href="?screen=accueil" class="logo-img footer-logo" aria-label="Prime Cars, accueil"></a>'],
     ['LIVE ALLANI AUTO', 'LIVE PRIME CARS'],
     ['LA SÉLECTION ALLANI', 'LA SÉLECTION PRIME CARS'],
     ['ALLANI Auto', 'Prime Cars'],
     // Contact buttons: vehicle page (message mentions the car), import page, footer
     ['<a href="?screen=livraison#project" class="btn light"><i data-lucide="message-circle"></i> Échanger avec un conseiller</a>', `$&<div class="contact-card" data-contact-car><strong>Contactez-nous directement</strong><span class="contact-number">${contactNumber}</span><div class="contact-actions">${contactButtons}</div></div>`],
     ['<div class="faq" id="faq">', `<div class="contact-banner" id="contact"><div><h3>Une question ? Parlons-en.</h3><p>Appelez-nous, écrivez-nous sur WhatsApp, par SMS ou par e-mail : un conseiller vous répond rapidement.</p></div><div class="contact-actions">${contactButtons}</div></div>$&`],
-    ['<span>Concept de marque · 2026</span></footer>', `<span class="footer-contact"><a data-contact="call" href="${phoneHref}"><i data-lucide="phone"></i> ${contactNumber}</a><a data-contact="whatsapp" href="${whatsappHref}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> WhatsApp</a><a data-contact="sms" href="${smsHref}"><i data-lucide="message-square-text"></i> SMS</a><a data-contact="email" href="${emailHref}"><i data-lucide="mail"></i> E-mail</a></span>$&`]
+    ['<span>© Prime Cars · 2026</span></footer>', `<span class="footer-contact"><a data-contact="call" href="${phoneHref}"><i data-lucide="phone"></i> ${contactNumber}</a><a data-contact="whatsapp" href="${whatsappHref}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> WhatsApp</a><a data-contact="sms" href="${smsHref}"><i data-lucide="message-square-text"></i> SMS</a><a data-contact="email" href="${emailHref}"><i data-lucide="mail"></i> E-mail</a></span>$&`]
   ];
 
   let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -369,9 +369,8 @@ function renderAdmin({ snapshot, i18n, logo, analytics }) {
     header .lang-switch { color: #fff; }
     header .lang-switch button[aria-pressed="true"] { background: #d90b10; color: #fff; }
     html[dir="rtl"] .admin-sidebar { border-right: 0; border-left: 1px solid var(--line); }
-    html[dir="rtl"] .admin-nav a { border-left: 0; border-right: 3px solid transparent; border-radius: 4px 0 0 4px; }
-    html[dir="rtl"] .admin-nav a:hover, html[dir="rtl"] .admin-nav a:focus-visible, html[dir="rtl"] .admin-nav a.active { border-right-color: var(--green); }
     html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+    @media(max-width:760px) { html[dir="rtl"] .admin-sidebar { border-left: 0; } }
     @media(max-width:600px) { header { flex-wrap: wrap; } .admin-logo { width: 105px; height: 40px; } .admin-header-brand { gap: 8px; } .admin-header-actions { gap: 8px; } }
   </style>\n<script>\n${adminI18n}</script>\n</head>`]
   ];

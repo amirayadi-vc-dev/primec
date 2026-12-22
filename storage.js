@@ -11,11 +11,13 @@ const DOCUMENT_DEFAULTS = {
   'reservations.json': [],
   'appointments.json': [],
   'export-requests.json': [],
-  'admin-auth.json': {}
+  'admin-auth.json': {},
+  'meta-auth.json': {},
+  'meta-feed.json': { posts: [] }
 };
 const DOCUMENT_NAMES = Object.keys(DOCUMENT_DEFAULTS);
 // Documents added after the first database seed: created on first write, read as their default until then.
-const OPTIONAL_DOCUMENTS = new Set(['export-requests.json', 'admin-auth.json']);
+const OPTIONAL_DOCUMENTS = new Set(['export-requests.json', 'admin-auth.json', 'meta-auth.json', 'meta-feed.json']);
 const IMAGE_NAME_RE = /^[a-f0-9]{24}\.(jpg|png|webp)$/;
 const IMAGE_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 

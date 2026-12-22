@@ -349,14 +349,17 @@ test('appointments support creation, status changes, deletion and refresh reset'
   await assert.rejects(api('/api/admin/appointments/missing', { method: 'DELETE' }), /introuvable/);
 });
 
-test('live and demo navigation group the add-vehicle shortcut under vehicles', () => {
+test('live and demo navigation group pages and preserve the vehicle shortcut and mobile drawer', () => {
   const live = require('./sync').renderLiveAdmin();
   const demo = fs.readFileSync(path.join(__dirname, 'allani', 'index.html'), 'utf8');
   for (const html of [live, demo]) {
     const nav = html.match(/<nav class="admin-nav"[^>]*>([\s\S]*?)<\/nav>/);
     assert.ok(nav, 'Admin navigation must exist');
-    assert.match(nav[1], /<div class="admin-nav-group">\s*<a data-admin-page="vehicles"[^>]*>Véhicules<\/a>\s*<a class="admin-nav-child" data-admin-page="add-car"[^>]*>\+ Ajouter un véhicule<\/a>\s*<\/div>/);
-    assert.match(html, /\.admin-nav \.admin-nav-child\{margin-inline-start:16px\}/);
+    assert.match(nav[1], /Vue d’ensemble[\s\S]*Activité[\s\S]*Présence en ligne/);
+    assert.match(nav[1], /<div class="admin-nav-group">\s*<a data-admin-page="vehicles"[^>]*>[\s\S]*?Véhicules<\/a>\s*<a class="admin-nav-child" data-admin-page="add-car"[^>]*>[\s\S]*?Ajouter un véhicule<\/a>\s*<\/div>/);
+    assert.match(html, /\.admin-nav \.admin-nav-child\{margin-inline-start:30px/);
+    assert.match(html, /#app\.admin-shell\.menu-open:before/);
+    assert.match(html, /closeMobileSidebar\(\);\s*sidebarToggle\.focus\(\)/);
     assert.match(html, /<div class="actions panel-heading-extra" style="margin:0">[^]*?<button type="button" id="new-vehicle" class="editor-only">\+ Ajouter un véhicule<\/button><\/div>/);
   }
 });
@@ -470,6 +473,46 @@ test('social posts, site settings and analytics remain editable only in memory',
   assert.equal((await api('/api/admin/analytics')).measurementId, 'anything');
   assert.equal((await createApi(initial)('/api/admin/analytics')).measurementId, '');
   await assert.rejects(api('/api/unsupported'), /non prise en charge/);
+});
+
+test('analytics displays only available GA4 data in live and static admins', async () => {
+  for (const file of [path.join(__dirname, '..', 'admin.html'), path.join(__dirname, 'allani', 'index.html')]) {
+    const html = fs.readFileSync(file, 'utf8');
+    const source = html.match(/let analyticsRequest = 0;\s*async function renderAnalytics\(\) \{[\s\S]*?\n    \}/);
+    assert.ok(source);
+    assert.doesNotMatch(html, /id="ga-period"|function demoReport\(/);
+    const hidden = new Set(['hidden']);
+    const elements = {
+      'ga-report': { classList: { add: value => hidden.add(value), remove: value => hidden.delete(value) } },
+      'ga-note': { textContent: '' }
+    };
+    const drawn = [];
+    const errors = [];
+    let response;
+    const render = vm.runInNewContext(`${source[0]}\nrenderAnalytics`, {
+      $: id => elements[id],
+      api: async url => {
+        assert.equal(url, '/api/admin/analytics/report?days=30');
+        if (response instanceof Error) throw response;
+        return response;
+      },
+      drawAnalytics: report => drawn.push(report),
+      console: { error: (...args) => errors.push(args) }
+    });
+    for (const unavailable of [{ configured: false }, { configured: true, totals: { users: 0, sessions: 0, pageViews: 0 } }, new Error('GA4 unavailable')]) {
+      response = unavailable;
+      await render();
+      assert.equal(elements['ga-note'].textContent, 'Impossible d’accéder aux données Google Analytics.');
+      assert.ok(hidden.has('hidden'));
+      assert.equal(drawn.length, 0);
+    }
+    assert.equal(errors.length, 1);
+    response = { configured: true, totals: { users: 1, sessions: 1, pageViews: 2 }, updatedAt: '2026-12-21T12:00:00Z', propertyId: '123' };
+    await render();
+    assert.equal(drawn[0], response);
+    assert.ok(!hidden.has('hidden'));
+    assert.match(elements['ga-note'].textContent, /Données réelles de la propriété 123/);
+  }
 });
 
 test('admin vehicle list filters by search terms, criteria and sorts results', () => {

@@ -38,6 +38,8 @@ function createDemoAdminApi(initialSnapshot) {
     if (method === 'GET') {
       if (url === '/api/cars') return copy(snapshot.cars);
       if (url === '/api/social') return copy(snapshot.social);
+      if (url === '/api/admin/social') return copy(snapshot.social);
+      if (url === '/api/admin/meta/status') return { configured: false, connected: false, pending: false, count: 0 };
       if (url === '/api/admin/appointments') return copy(appointments);
       if (url === '/api/admin/export-requests') return copy(exportRequests);
       if (url === '/api/admin/reservations') return [];

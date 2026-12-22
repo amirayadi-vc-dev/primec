@@ -90,7 +90,6 @@ const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link 
 function renderInfoPage({ settings, social, logo, siteUrl }) {
   const contact = settings.contact || {};
   const digits = value => String(value || '').replace(/[^\d+]/g, '');
-  const siteHref = siteUrl ? `${siteUrl}/` : '../';
   const accounts = socialAccounts(social);
   const i18nAttrs = key => `data-i18n="${key}"`;
   const socialCards = accounts.map(({ platform, label, href, handle, sub }) => href
@@ -172,7 +171,7 @@ function renderInfoPage({ settings, social, logo, siteUrl }) {
       <h1 ${i18nAttrs('hello')}>${t('hello')}</h1>
       <p class="tagline" ${i18nAttrs('tagline')}>${t('tagline')}</p>
     </header>
-    <a class="cta" href="${esc(siteHref)}"><span class="ico">${ICONS.car}</span><span><strong ${i18nAttrs('site')}>${t('site')}</strong><small ${i18nAttrs('siteSub')}>${t('siteSub')}</small></span><span class="go">${ICONS.arrow}</span></a>
+    <a class="cta" href="/"><span class="ico">${ICONS.car}</span><span><strong ${i18nAttrs('site')}>${t('site')}</strong><small ${i18nAttrs('siteSub')}>${t('siteSub')}</small></span><span class="go">${ICONS.arrow}</span></a>
     <section class="list" aria-labelledby="follow">
       <h2 id="follow" ${i18nAttrs('follow')}>${t('follow')}</h2>
       ${socialCards}

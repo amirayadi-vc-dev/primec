@@ -55,7 +55,7 @@
       for (const key of ['story_fbid', 'id', 'v']) if (url.searchParams.has(key)) query.set(key, url.searchParams.get(key));
       const clean = `https://${host === 'fb.watch' ? 'fb.watch' : 'www.facebook.com'}${url.pathname}${query.size ? '?' + query : ''}`;
       const pageMatch = host === 'facebook.com' && url.pathname.match(/^\/([\w.-]+)\/?$/);
-      if (pageMatch && !['plugins', 'watch', 'reel', 'events', 'groups', 'login', 'help'].includes(pageMatch[1].toLowerCase())) {
+      if (pageMatch && !/^\d+_\d+$/.test(pageMatch[1]) && !['plugins', 'watch', 'reel', 'events', 'groups', 'login', 'help'].includes(pageMatch[1].toLowerCase())) {
         const pageUrl = `https://www.facebook.com/${pageMatch[1]}/`;
         const embed = new URL('https://www.facebook.com/plugins/page.php');
         for (const [key, value] of Object.entries({ href: pageUrl, tabs: 'timeline', width: '500', height: '600', small_header: 'true', adapt_container_width: 'true', hide_cover: 'false', show_facepile: 'false' })) embed.searchParams.set(key, value);

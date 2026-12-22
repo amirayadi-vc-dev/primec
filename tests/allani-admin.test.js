@@ -10,10 +10,21 @@ const { spawn, spawnSync } = require('node:child_process');
 const root = path.join(__dirname, '..');
 const password = 'isolated-admin-test-password';
 const fixtureFiles = [
-  'server.js', 'storage.js', 'ga4-data.js', 'admin.html', 'index.html', 'i18n.js', 'social-links.js',
+  'server.js', 'storage.js', 'ga4-data.js', 'admin.html', 'index.html', 'i18n.js', 'social-links.js', 'meta-feed.js',
   'front-office/sync.js', 'front-office/admin-i18n.js', 'front-office/contact.js',
   'front-office/analytics.js', 'front-office/demo-admin.js', 'front-office/info-page.js', 'front-office/assets/logo.jpg'
 ];
+
+test('live site renders the Prime Cars footer without the demo notice', () => {
+  const { renderLiveSite } = require('../front-office/sync');
+  const html = renderLiveSite({ data: { cars: [], social: { posts: [] } } });
+  const footer = html.match(/<footer class="footer">[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(footer);
+  assert.match(footer, /class="logo-img footer-logo" aria-label="Prime Cars, accueil"/);
+  assert.match(footer, /class="footer-contact"/);
+  assert.match(footer, /© Prime Cars · 2026/);
+  assert.doesNotMatch(html, /DEMO MOCK-UP|MAQUETTE DE DÉMONSTRATION|Concept de marque/);
+});
 
 async function unusedPort() {
   const listener = net.createServer();
@@ -201,7 +212,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
     const infoHtml = await info.text();
     assert.match(infoHtml, /Prime Cars · Liens & réseaux sociaux/);
     assert.ok(infoHtml.includes('<meta property="og:url" content="https://primecar-uae-tunis.com/info/">'));
-    assert.ok(infoHtml.includes('<a class="cta" href="https://primecar-uae-tunis.com/">'));
+    assert.ok(infoHtml.includes('<a class="cta" href="/">'));
     assert.match(infoHtml, /data:image\/jpeg;base64,/);
   }
 
@@ -236,6 +247,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   assert.equal((await fetch(`${base}/api/admin/me`)).status, 401);
   assert.equal((await fetch(`${base}/api/admin/cars`, { method: 'POST' })).status, 401);
   assert.equal((await fetch(`${base}/api/admin/social`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 401);
+  assert.equal((await fetch(`${base}/api/admin/meta/status`)).status, 401);
   assert.equal((await fetch(`${base}/api/admin/static-site`, { method: 'PUT', body: new FormData() })).status, 401);
   const login = await fetch(`${base}/api/admin/login`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
@@ -246,6 +258,11 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   const request = (url, options = {}) => fetch(base + url, {
     ...options, headers: { ...options.headers, Cookie: cookie }
   });
+  assert.deepEqual(await (await request('/api/admin/meta/status')).json(), {
+    configured: false, connected: false, pageName: '', instagram: false,
+    pending: false, updatedAt: null, count: 0, error: ''
+  });
+  assert.equal((await request('/api/admin/meta/connect')).status, 503);
   assert.equal((await request('/api/admin/me')).status, 200);
   const carFields = {
     brand: 'Test', name: 'Test car', year: '2025', km: '1000', price: '12000',
@@ -364,6 +381,14 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   });
   assert.equal(social.status, 200);
   assert.equal((await social.json()).tiktokUsername, 'test');
+  const connectedPost = { url: 'https://www.instagram.com/p/ABC123/', platform: 'instagram', type: 'post', embed: 'https://www.instagram.com/p/ABC123/embed' };
+  await fs.writeFile(path.join(fixture, 'data', 'meta-feed.json'), JSON.stringify({ posts: [connectedPost], connected: true }));
+  const publicSocial = await (await fetch(`${base}/api/social`)).json();
+  assert.equal(publicSocial.metaConnected, true);
+  assert.equal(publicSocial.posts[0].url, connectedPost.url);
+  assert.deepEqual((await (await request('/api/admin/social')).json()).posts, []);
+  assert.equal((await request('/api/admin/meta/disconnect', { method: 'POST' })).status, 200);
+  assert.deepEqual((await (await fetch(`${base}/api/social`)).json()).posts, []);
   const liveSocial = body => request('/api/admin/social', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ instagramUsername: '@test', posts: [], live: { active: true, platform: 'instagram', ...body } }) });
   assert.equal((await liveSocial({ player: 'http://insecure.example.com/' })).status, 400);
   const liveSaved = await liveSocial({ player: 'https://youtu.be/dQw4w9WgXcQ' });
@@ -414,6 +439,10 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
   const configuredUrl = 'https://primec-dev.up.railway.app';
   const qrSettings = await updateSite(siteForm(null, { siteUrl: configuredUrl }));
   assert.equal(qrSettings.status, 200);
+  const configuredInfo = await (await fetch(`${base}/info/`)).text();
+  assert.ok(configuredInfo.includes(`<link rel="canonical" href="${configuredUrl}/info/">`));
+  assert.ok(configuredInfo.includes('<a class="cta" href="/">'));
+  assert.ok((await fs.readFile(path.join(fixture, 'front-office', 'info', 'index.html'), 'utf8')).includes('<a class="cta" href="/">'));
   const configuredCard = await (await fetch(`${base}/qrcode`)).text();
   const configuredSvg = await (await fetch(`${base}/qrcode/qr-code.svg`)).text();
   assert.ok(configuredCard.includes(`QR code : ${configuredUrl}/info/`));
@@ -546,7 +575,7 @@ test('Mamo Pay supports both deposit and full car payment options', async contex
     }
     await fs.rm(fixture, { recursive: true, force: true });
   });
-  for (const name of ['server.js', 'storage.js', 'ga4-data.js', 'social-links.js', 'index.html', 'admin.html', 'i18n.js']) {
+  for (const name of ['server.js', 'storage.js', 'ga4-data.js', 'social-links.js', 'meta-feed.js', 'index.html', 'admin.html', 'i18n.js']) {
     await fs.copyFile(path.join(root, name), path.join(fixture, name));
   }
   await fs.cp(path.join(root, 'data'), path.join(fixture, 'data'), { recursive: true });

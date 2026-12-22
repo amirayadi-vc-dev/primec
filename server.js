@@ -12,6 +12,7 @@ const staticSite = require('./front-office/sync');
 const { parseSocialUrl, normalizeProfile, parseLivePlayer } = require('./social-links');
 const { storageFromEnvironment, IMAGE_NAME_RE, uploadNameFromUrl } = require('./storage');
 const { ga4FromEnvironment } = require('./ga4-data');
+const meta = require('./meta-feed');
 
 const PORT = Number(process.env.PORT || 3000);
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
@@ -421,7 +422,144 @@ const DEMO_SOCIAL_URLS = new Set([
   'https://www.facebook.com/facebook/'
 ]);
 
-app.get('/api/social', async (req, res) => res.json(await readJson('social.json')));
+let metaSync = null;
+let metaSyncAttempt = 0;
+let metaSyncError = '';
+async function syncMetaFeed(force = false) {
+  if (metaSync) return metaSync;
+  if (!force && Date.now() - metaSyncAttempt < 15 * 60 * 1000) return;
+  metaSyncAttempt = Date.now();
+  metaSync = (async () => {
+    const account = await readJson('meta-auth.json');
+    if (!account.pageId) return;
+    const feed = await meta.fetchFeed(account);
+    await storage.change(['meta-auth.json', 'meta-feed.json'], documents => {
+      if (documents['meta-auth.json'].pageToken === account.pageToken) {
+        documents['meta-feed.json'] = { ...feed, connected: true };
+      }
+    });
+    metaSyncError = '';
+  })().catch(error => {
+    metaSyncError = error.message;
+    console.error('Synchronisation Meta impossible :', error.message);
+  }).finally(() => { metaSync = null; });
+  return metaSync;
+}
+
+app.get('/api/social', async (req, res) => {
+  await syncMetaFeed();
+  const documents = await storage.readMany(['social.json', 'meta-feed.json']);
+  res.json(meta.mergeSocial(documents['social.json'], documents['meta-feed.json']));
+});
+app.get('/api/admin/social', requireAdmin, async (req, res) => res.json(await readJson('social.json')));
+
+const META_REDIRECT = `${BASE_URL}/api/admin/meta/callback`;
+const oauthStates = new Map();
+const metaConfigured = () => Boolean(process.env.META_APP_ID && process.env.META_APP_SECRET);
+app.get('/api/admin/meta/status', requireAdmin, async (req, res) => {
+  const account = await readJson('meta-auth.json');
+  const feed = await readJson('meta-feed.json');
+  res.json({
+    configured: metaConfigured(), connected: Boolean(account.pageId),
+    pageName: account.pageName || '', instagram: Boolean(account.instagramId),
+    pending: Boolean(account.userToken && !account.pageId),
+    updatedAt: feed.updatedAt || null, count: feed.posts?.length || 0, error: metaSyncError
+  });
+});
+app.get('/api/admin/meta/connect', requireAdmin, (req, res) => {
+  if (!metaConfigured()) return res.status(503).json({ error: 'Configurez META_APP_ID et META_APP_SECRET sur le serveur.' });
+  if (!BASE_URL.startsWith('https://') && !BASE_URL.startsWith('http://localhost:')) {
+    return res.status(503).json({ error: 'BASE_URL doit être une adresse HTTPS publique pour Meta.' });
+  }
+  const state = crypto.randomBytes(32).toString('hex');
+  oauthStates.set(state, { session: readCookie(req, 'admin_session'), expires: Date.now() + 10 * 60 * 1000 });
+  const url = new URL('https://www.facebook.com/v27.0/dialog/oauth');
+  for (const [key, value] of Object.entries({
+    client_id: process.env.META_APP_ID, redirect_uri: META_REDIRECT, state,
+    scope: 'pages_show_list,pages_read_engagement,instagram_basic', response_type: 'code'
+  })) url.searchParams.set(key, value);
+  res.json({ url: url.href });
+});
+function finishMetaConnection(res, result) {
+  // A document navigation from our own origin restores SameSite=Strict admin cookies after Meta's cross-site redirect.
+  res.set('Cache-Control', 'no-store').type('html').send(
+    `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Connexion Meta</title><body><p>Retour au back-office…</p><script>location.replace('/allani?section=social&meta=${result}')</script></body></html>`
+  );
+}
+app.get('/api/admin/meta/callback', async (req, res) => {
+  const state = typeof req.query.state === 'string' ? req.query.state : '';
+  const pending = oauthStates.get(state);
+  oauthStates.delete(state);
+  if (!pending || pending.expires < Date.now() || !sessions.get(pending.session) || sessions.get(pending.session) < Date.now()) {
+    return res.status(400).send('Connexion Meta expirée. Recommencez depuis le back-office.');
+  }
+  if (req.query.error || typeof req.query.code !== 'string') return finishMetaConnection(res, 'cancelled');
+  try {
+    const tokenUrl = new URL('https://graph.facebook.com/v27.0/oauth/access_token');
+    for (const [key, value] of Object.entries({
+      client_id: process.env.META_APP_ID, client_secret: process.env.META_APP_SECRET,
+      redirect_uri: META_REDIRECT, code: req.query.code
+    })) tokenUrl.searchParams.set(key, value);
+    const response = await fetch(tokenUrl, { signal: AbortSignal.timeout(15000) });
+    const short = await response.json();
+    if (!response.ok || !short.access_token) throw new Error(short.error?.message || `Échange du code Meta impossible (HTTP ${response.status}).`);
+    const long = await meta.graph('oauth/access_token', short.access_token, {
+      grant_type: 'fb_exchange_token', client_id: process.env.META_APP_ID,
+      client_secret: process.env.META_APP_SECRET, fb_exchange_token: short.access_token
+    });
+    const available = await meta.pages(long.access_token);
+    if (!available.length) throw new Error('Aucune Page Facebook accessible. Vérifiez les permissions accordées à votre compte.');
+    await writeJson('meta-auth.json', { userToken: long.access_token });
+    await writeJson('meta-feed.json', { posts: [] });
+    if (available.length === 1) await selectMetaPage(available[0].id);
+    finishMetaConnection(res, 'connected');
+  } catch (error) {
+    console.error('Connexion Meta impossible :', error.message);
+    finishMetaConnection(res, 'failed');
+  }
+});
+async function selectMetaPage(pageId) {
+  const auth = await readJson('meta-auth.json');
+  if (!auth.userToken) throw httpError(400, 'Connectez-vous à Meta avant de choisir une Page.');
+  const available = await meta.pages(auth.userToken);
+  const page = available.find(item => item.id === pageId);
+  if (!page || !page.access_token) throw httpError(400, 'Page Facebook non autorisée.');
+  const linked = await meta.graph(encodeURIComponent(page.id), page.access_token, { fields: 'instagram_business_account' });
+  if (metaSync) await metaSync;
+  await writeJson('meta-auth.json', {
+    userToken: auth.userToken, pageId: page.id, pageName: page.name,
+    pageToken: page.access_token, instagramId: linked.instagram_business_account?.id || ''
+  });
+  await writeJson('meta-feed.json', { posts: [], connected: true });
+  metaSyncAttempt = 0;
+  await syncMetaFeed(true);
+}
+app.get('/api/admin/meta/pages', requireAdmin, async (req, res) => {
+  const auth = await readJson('meta-auth.json');
+  if (!auth.userToken) return res.status(400).json({ error: 'Connectez-vous à Meta avant de choisir une Page.' });
+  const available = await meta.pages(auth.userToken);
+  res.json(available.map(page => ({ id: page.id, name: page.name })));
+});
+app.post('/api/admin/meta/page', requireAdmin, async (req, res) => {
+  if (typeof req.body?.pageId !== 'string') return res.status(400).json({ error: 'Page Facebook invalide.' });
+  await selectMetaPage(req.body.pageId);
+  res.json({ ok: true, error: metaSyncError });
+});
+app.post('/api/admin/meta/refresh', requireAdmin, async (req, res) => {
+  if (!(await readJson('meta-auth.json')).pageId) return res.status(400).json({ error: 'Connectez-vous à Meta.' });
+  await syncMetaFeed(true);
+  if (metaSyncError) return res.status(502).json({ error: `Synchronisation Meta impossible : ${metaSyncError}` });
+  res.json({ ok: true });
+});
+app.post('/api/admin/meta/disconnect', requireAdmin, async (req, res) => {
+  await storage.change(['meta-auth.json', 'meta-feed.json'], documents => {
+    documents['meta-auth.json'] = {};
+    documents['meta-feed.json'] = { posts: [] };
+  });
+  metaSyncAttempt = Date.now();
+  metaSyncError = '';
+  res.json({ ok: true });
+});
 
 app.put('/api/admin/social', requireAdmin, async (req, res) => {
   const body = req.body || {};
@@ -869,7 +1007,7 @@ async function start() {
   return new Promise((resolve, reject) => {
     const server = app.listen(PORT, () => {
       server.off('error', reject);
-      console.log(`ALLANI Auto : ${BASE_URL}  —  admin : ${BASE_URL}/allani (${storage.kind})`);
+      console.log(`Prime Cars : ${BASE_URL}  —  admin : ${BASE_URL}/allani (${storage.kind})`);
       resolve(server);
     });
     server.once('error', reject);

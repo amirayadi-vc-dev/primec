@@ -58,6 +58,7 @@ test('Facebook page, video, and watch links retain their embed types', () => {
   assert.equal(video.url, 'https://www.facebook.com/primecars/videos/123456/');
   assert.match(video.embed, /^https:\/\/www\.facebook\.com\/plugins\/video\.php/);
   assert.equal(parseSocialUrl('https://fb.watch/abc123/').type, 'reel');
+  assert.equal(parseSocialUrl('https://www.facebook.com/123_456').type, 'post');
 });
 
 test('unsupported and unsafe post links return no embeddable result', () => {

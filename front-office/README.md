@@ -54,8 +54,9 @@ Régénérer avec `node front-office/sync.js` après modification des données.
 Le sélecteur FR / EN / عربي partage la langue mémorisée avec le site ; les traductions
 propres au back-office sont dans `admin-i18n.js`.
 L'en-tête et le menu restent visibles pendant le défilement du contenu. Sur ordinateur,
-la barre latérale occupe toute la hauteur disponible ; ses liens défilent indépendamment
-sur les petits écrans. Le bouton du menu permet de le fermer et de le rouvrir.
+la barre latérale regroupe les pages par activité et peut être réduite ; ses liens défilent
+indépendamment du contenu. Sur mobile, le bouton ouvre un panneau superposé sans déplacer
+la page ; un choix, un appui hors du panneau ou Échap le referme.
 Le tableau de bord (indicateurs clés, activité sur 6 mois, points d'attention, prochains
 rendez-vous, dernières réservations, répartitions du catalogue) est calculé dans `admin.html`
 à partir des données réelles ; sans rendez-vous ni réservation, le graphique d'activité affiche
@@ -91,7 +92,28 @@ liens et utilisez les flèches pour les réordonner. Les vidéos TikTok utilisen
 lecteur officiel ; collez une URL complète `https://www.tiktok.com/@compte/video/ID`
 (les liens courts ne sont pas pris en charge). Les lives Instagram et TikTok
 s'ouvrent sur leur plateforme ; Facebook conserve son lecteur intégré.
+Sur l'accueil, les publications Instagram, Facebook et TikTok défilent
+verticalement dans une zone limitée en hauteur, même lorsque leur nombre augmente.
 Le bouton d'enregistrement et l'annulation indiquent les changements non enregistrés.
+
+Pour afficher automatiquement les publications Facebook et Instagram sur le site **servi
+par Node**, créer une application Meta avec Facebook Login for Business, renseigner
+`META_APP_ID`, `META_APP_SECRET` et l'origine HTTPS publique `BASE_URL` dans
+l'environnement du serveur, puis autoriser exactement
+`https://votre-domaine/api/admin/meta/callback` dans les URI OAuth valides de l'application.
+Les autorisations demandées sont `pages_show_list`, `pages_read_engagement` et
+`instagram_basic` (approbation Meta/App Review nécessaire pour les utilisateurs hors
+rôles de l'application). Dans le back-office, ouvrir **Réseaux sociaux**, cliquer sur
+**Connecter Facebook et Instagram**, autoriser l'accès, puis choisir la Page si plusieurs
+sont disponibles. Le compte Instagram doit être **Business ou Creator**, lié à cette
+Page ; les comptes personnels et profils Facebook personnels ne sont pas accessibles
+par cette API. Les posts publics de la Page et du compte Instagram lié sont relus
+au premier chargement puis au maximum toutes les 15 minutes lorsqu'un visiteur charge
+la section ; le bouton **Actualiser** force une nouvelle lecture. Les liens ajoutés
+manuellement (dont TikTok) restent disponibles à côté des posts synchronisés.
+La connexion est stockée côté serveur seulement ; ne publiez jamais `data/meta-auth.json`.
+Le site statique exporté est un instantané : il ne peut pas renouveler automatiquement
+les publications sans serveur ; utilisez le site Node pour ce comportement.
 
 La page **Ajouter un véhicule** regroupe identité, caractéristiques/prix et photos.
 La **Transmission** peut être définie sur Manuelle ou Automatique ; laissée vide,
@@ -151,8 +173,9 @@ et les sections du back-office (`/allani`). Le bandeau de consentement (FR / EN 
 aucun tag n'est chargé avant « Accepter ». Le lien « Cookies » permet de changer d'avis.
 Un champ vide rétablit l'ID GTM par défaut. Code : `front-office/analytics.js`.
 
-Les statistiques affichées dans la section Analytics restent des données **démo** : cette page
-n'est pas connectée à l'API de rapports GA4. Les données réelles sont consultables dans Google Analytics.
+La section Analytics affiche les données réelles des 30 derniers jours quand l'API de rapports GA4
+est configurée et que des données sont disponibles. Sinon, elle affiche un message d'indisponibilité
+sans statistiques fictives.
 
 Chaque page vue envoie (paramètres GA4, ou variables `dataLayer` avec GTM) : `page_type`
 (`accueil`, `catalogue`, `vehicule`, `livraison`, `info`, `qrcode`, `admin`), `page_title` (Accueil,
@@ -190,6 +213,8 @@ La génération produit aussi :
 - `info/index.html` : page « liens » (logo, accès au catalogue, Instagram, Facebook, TikTok,
   WhatsApp, appel, e-mail), en FR / EN / عربي. Un réseau sans compte renseigné affiche
   « Bientôt disponible » ; les comptes se règlent dans la page **Réseaux sociaux** du back-office.
+  Le lien vers le catalogue revient à la racine du domaine courant, indépendamment de
+  l'adresse publique configurée pour le QR code et les métadonnées.
 - `qr/qr-code.svg` : QR code vers `<adresse du site>/info/` (logo au centre, correction d'erreur H).
 - `qr/index.html` : carte A6 prête à imprimer avec le QR code et un lien de téléchargement du SVG.
 - `qrcode/index.html` et `qrcode/qr-code.svg` : la même carte et son QR code, accessibles

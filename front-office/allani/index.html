@@ -14,14 +14,15 @@
     header a{color:#e7e8ec;text-decoration:none;font-size:13px}
     main{max-width:1100px;margin:28px auto;padding:0 20px;display:grid;gap:24px}
     #app.admin-shell{flex:1;max-width:none;width:100%;min-height:0;margin:0;padding:0;grid-template-columns:238px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;align-items:stretch;overflow:hidden}
-    .admin-sidebar{display:flex;flex-direction:column;min-height:0;height:100%;padding:22px 14px;background:white;border-right:1px solid var(--line);overflow:hidden}
-    .sidebar-heading{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px 18px;border-bottom:1px solid var(--line)}
+    .admin-sidebar{display:flex;flex-direction:column;min-height:0;height:100%;padding:20px 12px 14px;background:white;border-right:1px solid var(--line)}
+    .sidebar-heading{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0 10px 18px;border-bottom:1px solid var(--line)}
     .sidebar-brand{font-family:Manrope,sans-serif;font-size:15px;font-weight:800;color:var(--ink);text-decoration:none}.sidebar-brand small{display:block;color:var(--muted);font:600 9px 'DM Sans',sans-serif;margin-top:3px}
-    .sidebar-label{flex-shrink:0;padding:18px 10px 8px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.08em}
-    .sidebar-menu-toggle{display:grid;width:38px;height:38px;padding:0;background:white;color:var(--ink);border:1px solid var(--line);place-items:center}
+    .sidebar-label{display:block;padding:20px 12px 8px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+    .sidebar-menu-toggle{display:grid;flex-shrink:0;width:44px;height:44px;padding:0;background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;place-items:center}
+    .sidebar-menu-toggle:hover,.sidebar-menu-toggle:focus-visible{background:var(--paper);border-color:var(--green)}
     .sidebar-menu-icon,.sidebar-menu-icon:before,.sidebar-menu-icon:after{width:16px;height:2px;background:currentColor;display:block;position:relative}.sidebar-menu-icon:before,.sidebar-menu-icon:after{content:'';position:absolute;left:0}.sidebar-menu-icon:before{top:-5px}.sidebar-menu-icon:after{top:5px}
     .sidebar-menu-toggle[aria-expanded="true"] .sidebar-menu-icon{background:transparent}.sidebar-menu-toggle[aria-expanded="true"] .sidebar-menu-icon:before{top:0;transform:rotate(45deg)}.sidebar-menu-toggle[aria-expanded="true"] .sidebar-menu-icon:after{top:0;transform:rotate(-45deg)}
-    #app.admin-shell.menu-collapsed{grid-template-columns:66px minmax(0,1fr)}.admin-sidebar.menu-collapsed{padding-inline:10px}.admin-sidebar.menu-collapsed .sidebar-heading{justify-content:center;padding-inline:0}.admin-sidebar.menu-collapsed .sidebar-brand,.admin-sidebar.menu-collapsed .sidebar-label,.admin-sidebar.menu-collapsed .admin-nav,.admin-sidebar.menu-collapsed .sidebar-site-link{display:none}
+    #app.admin-shell.menu-collapsed{grid-template-columns:68px minmax(0,1fr)}.admin-sidebar.menu-collapsed{padding-inline:11px}.admin-sidebar.menu-collapsed .sidebar-heading{justify-content:center;padding-inline:0}.admin-sidebar.menu-collapsed .sidebar-brand,.admin-sidebar.menu-collapsed .sidebar-panel{display:none}
     .admin-content{width:min(1400px,100%);min-width:0;min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr);margin:0 auto;padding:26px clamp(18px,3vw,42px);display:grid;align-content:start;gap:20px}
     .card{background:white;border:1px solid var(--line);border-radius:6px;padding:24px}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
@@ -43,18 +44,23 @@
     .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:16px;border:1px solid var(--line);border-radius:4px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font:800 28px Manrope,sans-serif;margin-top:8px}.stat small{color:var(--muted);font-size:11px}
     .brand-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.brand-chip{background:white;color:var(--ink);border-color:var(--line);padding:8px 11px;font-size:12px}.brand-chip:hover,.brand-chip.active{background:#fde8e9;border-color:var(--green);color:var(--green)}
     .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.section-heading h2{margin:0}.table-wrap{overflow-x:auto}.appointment-form{margin-bottom:20px}
-    .admin-nav{display:grid;align-items:start;min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:4px;padding:0 2px}.admin-nav a{display:flex;align-items:center;min-height:42px;padding:10px 12px;border-left:3px solid transparent;border-radius:0 4px 4px 0;color:var(--ink);font-size:12px;font-weight:600;text-decoration:none}.admin-nav a:hover,.admin-nav a:focus-visible,.admin-nav a.active{background:#fde8e9;border-left-color:var(--green);color:var(--green)}
-    .admin-nav-group{display:grid;gap:4px}.admin-nav .admin-nav-child{margin-inline-start:16px}
-    .sidebar-site-link{flex-shrink:0;display:block;margin:auto 10px 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--green);text-decoration:none}
+    .sidebar-panel{display:flex;flex:1;flex-direction:column;min-height:0}
+    .admin-nav{display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 14px}
+    .admin-nav-group{display:grid;gap:3px}
+    .admin-nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:8px;color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;transition:background .15s,color .15s}
+    .admin-nav a:hover,.admin-nav a:focus-visible{background:var(--paper);color:var(--green)}.admin-nav a.active{background:#fde8e9;color:var(--green);font-weight:700}
+    .admin-nav a:focus-visible,.sidebar-site-link:focus-visible,.sidebar-menu-toggle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+    .admin-nav svg,.sidebar-site-link svg{flex-shrink:0;width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .admin-nav .admin-nav-child{margin-inline-start:30px;min-height:38px;padding-block:7px;font-size:12px;color:var(--muted)}.admin-nav .admin-nav-child svg{width:16px;height:16px}
+    .sidebar-site-link{display:flex;align-items:center;gap:12px;flex-shrink:0;margin:auto 10px 0;padding:16px 4px 4px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--green);text-decoration:none}.sidebar-site-link:hover{text-decoration:underline}
     #admin-content>.card{width:100%;min-width:0;scroll-margin-top:18px;border-radius:4px;border-color:#dbe2dc;box-shadow:0 2px 8px #11111308}
     .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel-heading h2,.dashboard-head h2,.section-heading h2{margin:0}.panel-heading-extra{display:flex;align-items:center;gap:8px}.panel-toggle{width:38px;height:38px;display:grid;place-items:center;padding:0;background:white;color:var(--ink);border:1px solid var(--line)}.panel-toggle .chevron{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(225deg);transition:transform .18s ease}.panel-toggle[aria-expanded="false"] .chevron{transform:rotate(45deg)}
     #vehicle-list-section .panel-heading-extra{justify-content:flex-end}
     .wallpaper-settings{margin:0 0 18px}.wallpaper-preview{display:block;width:min(100%,560px);aspect-ratio:16/7;object-fit:cover;margin:8px 0;border:1px solid var(--line);border-radius:4px}.wallpaper-settings input{max-width:560px}.wallpaper-settings button{margin-top:8px}
     .share-actions{display:flex;gap:6px}.share-actions button{padding:7px 9px;font-size:11px;white-space:nowrap}.demo-note{font-size:12px;color:var(--muted);margin:-7px 0 12px}.pill.demo{background:#eaf1f8;color:#315d7a}.pill.live{background:#e5f1ea;color:#d90b10}.pill.error{background:#fbeaea;color:#9b2c2c}
-    @media(max-width:760px){#app.admin-shell,#app.admin-shell.menu-collapsed{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.admin-sidebar,.admin-sidebar.menu-collapsed{z-index:10;min-height:0;height:auto;max-height:70vh;max-height:70dvh;padding:8px 14px;border-right:0;border-bottom:1px solid var(--line)}.sidebar-heading,.admin-sidebar.menu-collapsed .sidebar-heading{padding:2px 4px;border-bottom:0;justify-content:space-between}.admin-sidebar.menu-collapsed .sidebar-brand{display:block}.admin-nav{display:none;grid-template-columns:1fr 1fr;padding:8px 0 2px}.admin-sidebar.menu-open .admin-nav{display:grid}.admin-nav a{min-height:40px}.sidebar-label,.sidebar-site-link{display:none}.admin-content{padding:18px 16px;gap:16px}}
+    @media(max-width:760px){#app.admin-shell,#app.admin-shell.menu-collapsed{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:60px minmax(0,1fr)}#app.admin-shell.menu-open:before{content:'';position:absolute;inset:60px 0 0;background:#11111380;z-index:9}.admin-sidebar,.admin-sidebar.menu-collapsed{z-index:10;height:60px;min-height:0;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line)}.sidebar-heading,.admin-sidebar.menu-collapsed .sidebar-heading{padding:0;border:0;justify-content:space-between}.admin-sidebar.menu-collapsed .sidebar-brand{display:block}.sidebar-panel,.admin-sidebar.menu-collapsed .sidebar-panel{display:none}.admin-sidebar.menu-open .sidebar-panel{position:absolute;top:60px;bottom:0;inset-inline-start:0;display:flex;width:min(340px,100%);padding:0 14px 18px;background:white;box-shadow:12px 12px 30px #11111326}.admin-nav{padding-bottom:12px}.sidebar-site-link{margin-top:auto}.admin-content{padding:18px 16px;gap:16px}}
     @media(max-width:600px){.stats{grid-template-columns:1fr}.dashboard-head{align-items:flex-start;flex-direction:column}.card{padding:18px}header{padding:12px 16px}header h1{font-size:18px}header a{display:none}header #logout{margin-left:0!important;padding:7px 10px!important}}
-    @media(max-width:380px){.admin-nav{grid-template-columns:1fr}.admin-content{padding:14px 12px}}
-    .ga-period{width:auto;padding:8px 10px;font-size:12px;margin-inline-start:auto}
+    @media(max-width:380px){.admin-content{padding:14px 12px}}
     .dash-sub{margin:-6px 0 18px;color:var(--muted);font-size:12px}.dash-sub b{color:var(--ink);font-weight:600}
     .dash-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
     .dash-actions a{display:inline-flex;align-items:center;min-height:36px;padding:8px 13px;border:1px solid var(--line);border-radius:4px;background:white;color:var(--ink);font-size:12px;font-weight:600;text-decoration:none}
@@ -260,9 +266,8 @@
     header .lang-switch { color: #fff; }
     header .lang-switch button[aria-pressed="true"] { background: #d90b10; color: #fff; }
     html[dir="rtl"] .admin-sidebar { border-right: 0; border-left: 1px solid var(--line); }
-    html[dir="rtl"] .admin-nav a { border-left: 0; border-right: 3px solid transparent; border-radius: 4px 0 0 4px; }
-    html[dir="rtl"] .admin-nav a:hover, html[dir="rtl"] .admin-nav a:focus-visible, html[dir="rtl"] .admin-nav a.active { border-right-color: var(--green); }
     html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+    @media(max-width:760px) { html[dir="rtl"] .admin-sidebar { border-left: 0; } }
     @media(max-width:600px) { header { flex-wrap: wrap; } .admin-logo { width: 105px; height: 40px; } .admin-header-brand { gap: 8px; } .admin-header-actions { gap: 8px; } }
   </style>
 <script>
@@ -815,7 +820,11 @@
     'Trop de tentatives. Réessayez dans 15 minutes.': ['Too many attempts. Try again in 15 minutes.', 'محاولات كثيرة. أعد المحاولة بعد 15 دقيقة.'],
     'ESPACE DE GESTION': ['MANAGEMENT', 'الإدارة'],
     'NAVIGATION': ['NAVIGATION', 'التنقل'],
+    'Vue d’ensemble': ['Overview', 'نظرة عامة'],
+    'Activité': ['Operations', 'العمليات'],
+    'Présence en ligne': ['Online presence', 'الحضور الرقمي'],
     'Navigation du back-office': ['Admin navigation', 'التنقل في الإدارة'],
+    'Réduire le menu': ['Collapse menu', 'طي القائمة'],
     'Dashboard': ['Dashboard', 'لوحة التحكم'],
     'Tableau de bord': ['Dashboard', 'لوحة التحكم'],
     'Ajouter un véhicule': ['Add a vehicle', 'إضافة سيارة'],
@@ -971,11 +980,8 @@
     'Régénération en cours…': ['Regenerating…', 'جارٍ إعادة الإنشاء…'],
     'Site vitrine régénéré. Republiez le dossier front-office pour le mettre en ligne.': ['Showcase regenerated. Republish the front-office folder to make it live.', 'أُعيد إنشاء الموقع التعريفي. أعد نشر مجلد front-office لإتاحته.'],
     'Google Analytics': ['Google Analytics', 'Google Analytics'],
-    'Période': ['Period', 'الفترة'],
-    '7 derniers jours': ['Last 7 days', 'آخر 7 أيام'],
-    '30 derniers jours': ['Last 30 days', 'آخر 30 يومًا'],
-    '90 derniers jours': ['Last 90 days', 'آخر 90 يومًا'],
-    'Statistiques fictives pour illustrer la page. Les vraies données de Google Analytics seront affichées ici une fois la connexion configurée.': ['Fictitious statistics to illustrate the page. Real Google Analytics data will appear here once the connection is set up.', 'إحصاءات وهمية لتوضيح الصفحة. ستظهر بيانات Google Analytics الحقيقية هنا بعد إعداد الربط.'],
+    'Chargement…': ['Loading…', 'جارٍ التحميل…'],
+    'Impossible d’accéder aux données Google Analytics.': ["Google Analytics can't be reached.", 'تعذّر الوصول إلى بيانات Google Analytics.'],
     'Visiteurs': ['Visitors', 'الزوار'],
     'Erreur': ['Error', 'خطأ'],
     'Aucune donnée pour cette période': ['No data for this period', 'لا توجد بيانات لهذه الفترة'],
@@ -1516,17 +1522,38 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
 
   <main id="app" class="hidden admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar">
-      <div class="sidebar-heading"><a class="sidebar-brand" href="#dashboard-section">PRIME CARS<small>ESPACE DE GESTION</small></a><button class="sidebar-menu-toggle" id="sidebar-menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="admin-nav"><span class="sidebar-menu-icon" aria-hidden="true"></span></button></div>
-      <div class="sidebar-label">NAVIGATION</div>
-      <nav class="admin-nav" id="admin-nav" aria-label="Navigation du back-office">
-        <a class="active" aria-current="page" data-admin-page="dashboard" href="?section=dashboard">Dashboard</a>
-        <div class="admin-nav-group">
-          <a data-admin-page="vehicles" href="?section=vehicles">Véhicules</a>
-          <a class="admin-nav-child" data-admin-page="add-car" href="?section=add-car">+ Ajouter un véhicule</a>
-        </div>
-        <a data-admin-page="appointments" href="?section=appointments">Rendez-vous</a><a data-admin-page="export-requests" href="?section=export-requests">Demandes d’export</a><a data-admin-page="social" href="?section=social">Réseaux sociaux</a><a data-admin-page="static-site" href="?section=static-site">Site vitrine</a><a data-admin-page="analytics" href="?section=analytics">Google Analytics</a><a data-admin-page="reservations" href="?section=reservations">Réservations</a>
-      </nav>
-      <a class="sidebar-site-link" href="../index.html" target="_blank" rel="noopener">Voir le site ↗</a>
+      <div class="sidebar-heading"><a class="sidebar-brand" data-admin-page="dashboard" href="?section=dashboard">PRIME CARS<small>ESPACE DE GESTION</small></a><button class="sidebar-menu-toggle" id="sidebar-menu-toggle" type="button" aria-label="Réduire le menu" aria-expanded="true" aria-controls="admin-nav"><span class="sidebar-menu-icon" aria-hidden="true"></span></button></div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+        <symbol id="nav-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+        <symbol id="nav-car" viewBox="0 0 24 24"><path d="M4 16 5.5 9.5A2 2 0 0 1 7.5 8h9a2 2 0 0 1 2 1.5L20 16M3 16h18v3H3zM5 19v2m14-2v2M7 16h.01M17 16h.01"/></symbol>
+        <symbol id="nav-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="nav-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3"/></symbol>
+        <symbol id="nav-export" viewBox="0 0 24 24"><rect x="3" y="4" width="12" height="16" rx="2"/><path d="M7 9h4m-4 4h3m9-5v12m-3-3 3 3 3-3"/></symbol>
+        <symbol id="nav-reservation" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16m-12 5 2 2 5-5"/></symbol>
+        <symbol id="nav-social" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="m8 11 8-5m-8 7 8 5"/></symbol>
+        <symbol id="nav-site" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18m0-18c5 5 5 13 0 18"/></symbol>
+        <symbol id="nav-chart" viewBox="0 0 24 24"><path d="M4 20V4m0 16h16M8 15l4-4 3 2 5-7"/></symbol>
+        <symbol id="nav-external" viewBox="0 0 24 24"><path d="M12 5H5v14h14v-7m-8 1L20 4m-6 0h6v6"/></symbol>
+      </svg>
+      <div class="sidebar-panel">
+        <nav class="admin-nav" id="admin-nav" aria-label="Navigation du back-office">
+          <span class="sidebar-label">Vue d’ensemble</span>
+          <a class="active" aria-current="page" data-admin-page="dashboard" href="?section=dashboard"><svg aria-hidden="true"><use href="#nav-home"/></svg>Tableau de bord</a>
+          <span class="sidebar-label">Activité</span>
+          <div class="admin-nav-group">
+            <a data-admin-page="vehicles" href="?section=vehicles"><svg aria-hidden="true"><use href="#nav-car"/></svg>Véhicules</a>
+            <a class="admin-nav-child" data-admin-page="add-car" href="?section=add-car"><svg aria-hidden="true"><use href="#nav-plus"/></svg>Ajouter un véhicule</a>
+          </div>
+          <a data-admin-page="appointments" href="?section=appointments"><svg aria-hidden="true"><use href="#nav-calendar"/></svg>Rendez-vous</a>
+          <a data-admin-page="export-requests" href="?section=export-requests"><svg aria-hidden="true"><use href="#nav-export"/></svg>Demandes d’export</a>
+          <a data-admin-page="reservations" href="?section=reservations"><svg aria-hidden="true"><use href="#nav-reservation"/></svg>Réservations</a>
+          <span class="sidebar-label">Présence en ligne</span>
+          <a data-admin-page="static-site" href="?section=static-site"><svg aria-hidden="true"><use href="#nav-site"/></svg>Site vitrine</a>
+          <a data-admin-page="social" href="?section=social"><svg aria-hidden="true"><use href="#nav-social"/></svg>Réseaux sociaux</a>
+          <a data-admin-page="analytics" href="?section=analytics"><svg aria-hidden="true"><use href="#nav-chart"/></svg>Google Analytics</a>
+        </nav>
+        <a class="sidebar-site-link" href="../index.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#nav-external"/></svg>Voir le site ↗</a>
+      </div>
     </aside>
     <div class="admin-content" id="admin-content">
     <section class="card" id="dashboard-section">
@@ -1806,16 +1833,17 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
     </form>
 
     <section class="card" id="analytics-section">
-      <div class="section-heading"><h2>Google Analytics</h2><select class="ga-period" id="ga-period" aria-label="Période"><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="90">90 derniers jours</option></select></div>
-      <p class="ga-note" id="ga-note"><span class="pill demo">Données démo</span><span>Statistiques fictives pour illustrer la page. Les vraies données de Google Analytics seront affichées ici une fois la connexion configurée.</span></p>
-      <div class="stats ga-kpis" id="ga-kpis"></div>
-      <div class="ga-chart"><h3>Visiteurs par jour</h3><div id="ga-chart"></div></div>
-      <div class="ga-grid">
-        <div class="ga-block"><h3>Pages les plus vues</h3><div class="table-wrap"><table class="ga-pages"><thead><tr><th>Page</th><th>Vues</th></tr></thead><tbody id="ga-pages"></tbody></table></div></div>
-        <div class="ga-side">
-          <div class="ga-block"><h3>Sources du trafic</h3><ul class="ga-bars" id="ga-sources"></ul></div>
-          <div class="ga-block"><h3>Appareils</h3><ul class="ga-bars" id="ga-devices"></ul></div>
-          <div class="ga-block"><h3>Pays</h3><ul class="ga-bars" id="ga-countries"></ul></div>
+      <p class="ga-note" id="ga-note">Chargement…</p>
+      <div id="ga-report" class="hidden">
+        <div class="stats ga-kpis" id="ga-kpis"></div>
+        <div class="ga-chart"><h3>Visiteurs par jour</h3><div id="ga-chart"></div></div>
+        <div class="ga-grid">
+          <div class="ga-block"><h3>Pages les plus vues</h3><div class="table-wrap"><table class="ga-pages"><thead><tr><th>Page</th><th>Vues</th></tr></thead><tbody id="ga-pages"></tbody></table></div></div>
+          <div class="ga-side">
+            <div class="ga-block"><h3>Sources du trafic</h3><ul class="ga-bars" id="ga-sources"></ul></div>
+            <div class="ga-block"><h3>Appareils</h3><ul class="ga-bars" id="ga-devices"></ul></div>
+            <div class="ga-block"><h3>Pays</h3><ul class="ga-bars" id="ga-countries"></ul></div>
+          </div>
         </div>
       </div>
       <form id="analytics-form">
@@ -2140,15 +2168,21 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
         ? sidebar.classList.contains('menu-open')
         : !sidebar.classList.contains('menu-collapsed');
       sidebarToggle.setAttribute('aria-expanded', String(expanded));
-      sidebarToggle.setAttribute('aria-label', expanded ? 'Fermer le menu' : 'Ouvrir le menu');
+      sidebarToggle.setAttribute('aria-label', expanded ? (mobileSidebar.matches ? 'Fermer le menu' : 'Réduire le menu') : 'Ouvrir le menu');
     }
     function closeMobileSidebar() {
       if (!mobileSidebar.matches) return;
       sidebar.classList.remove('menu-open');
+      $('app').classList.remove('menu-open');
+      $('admin-content').inert = false;
       syncSidebarToggle();
     }
     sidebarToggle.addEventListener('click', () => {
-      if (mobileSidebar.matches) sidebar.classList.toggle('menu-open');
+      if (mobileSidebar.matches) {
+        const open = sidebar.classList.toggle('menu-open');
+        $('app').classList.toggle('menu-open', open);
+        $('admin-content').inert = open;
+      }
       else {
         const collapsed = $('app').classList.toggle('menu-collapsed');
         sidebar.classList.toggle('menu-collapsed', collapsed);
@@ -2159,11 +2193,15 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
       if (mobileSidebar.matches && sidebar.classList.contains('menu-open') && !sidebar.contains(event.target)) closeMobileSidebar();
     });
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') closeMobileSidebar();
+      if (event.key === 'Escape' && mobileSidebar.matches && sidebar.classList.contains('menu-open')) {
+        closeMobileSidebar();
+        sidebarToggle.focus();
+      }
     });
     mobileSidebar.addEventListener('change', () => {
       sidebar.classList.remove('menu-open', 'menu-collapsed');
-      $('app').classList.remove('menu-collapsed');
+      $('app').classList.remove('menu-open', 'menu-collapsed');
+      $('admin-content').inert = false;
       syncSidebarToggle();
     });
     syncSidebarToggle();
@@ -2173,8 +2211,27 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
       event.preventDefault();
       showAdminPage(link.dataset.adminPage, true);
       closeMobileSidebar();
+      if (mobileSidebar.matches) {
+        const panel = $(ADMIN_PAGES[link.dataset.adminPage]);
+        const focusTarget = panel.querySelector('h2') || panel;
+        focusTarget.tabIndex = -1;
+        focusTarget.focus();
+      }
     });
-    window.addEventListener('popstate', () => showAdminPage(new URLSearchParams(location.search).get('section')));
+    document.querySelector('.sidebar-brand').addEventListener('click', event => {
+      event.preventDefault();
+      showAdminPage('dashboard', true);
+      closeMobileSidebar();
+      if (mobileSidebar.matches) {
+        const heading = $('dashboard-section').querySelector('h2');
+        heading.tabIndex = -1;
+        heading.focus();
+      }
+    });
+    window.addEventListener('popstate', () => {
+      showAdminPage(new URLSearchParams(location.search).get('section'));
+      closeMobileSidebar();
+    });
 
     async function loadAll() {
       cars = await api('/api/cars');
@@ -3055,21 +3112,7 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
     ['dragleave', 'drop'].forEach(type => wallpaperDrop.addEventListener(type, () => wallpaperDrop.classList.remove('drag-over')));
     updateSitePreview();
 
-    // ---------- Google Analytics: fictitious, deterministic demo data until the GA connection is set up ----------
-    // Locally (localhost) the traffic is reset to zero so the demo figures are not mistaken for real visits.
-    const gaZeroTraffic = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname);
-    function demoRandom(seed) {
-      return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    }
-    function demoVisitors(days, offset) {
-      const random = demoRandom(days * 7919 + offset);
-      return Array.from({ length: days }, (_, index) => {
-        const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (days - 1 - index) - offset);
-        const weekend = [0, 6].includes(date.getDay()) ? 1.25 : 1;
-        const trend = 1 + (index / days) * 0.18 - offset / 400;
-        return { date, value: gaZeroTraffic ? 0 : Math.round((95 + random() * 40) * weekend * trend) };
-      });
-    }
+    // ---------- Google Analytics reports ----------
     const GA_LABELS = { '(direct)': 'Accès direct', '(not set)': 'Non défini', google: 'Recherche Google', mobile: 'Mobile', desktop: 'Ordinateur', tablet: 'Tablette', smarttv: 'TV connectée' };
     const gaRegion = (() => { try { return new Intl.DisplayNames(['fr'], { type: 'region' }); } catch { return null; } })();
     const gaLabel = (label, country) => (country && /^[A-Z]{2}$/.test(label) && gaRegion?.of(label)) || GA_LABELS[label] || label;
@@ -3080,28 +3123,6 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
       return rows.map(([label, value]) => `<li><span>${esc(gaLabel(label, country))}</span><span class="ga-track" aria-hidden="true"><span style="width:${(value / top) * 100}%"></span></span><strong>${Math.round((value / total) * 100)} %</strong></li>`).join('');
     };
     const gaNumber = value => Math.round(value).toLocaleString('fr-FR');
-    function demoReport(days) {
-      const current = demoVisitors(days, 0);
-      const sum = series => series.reduce((total, day) => total + day.value, 0);
-      const users = sum(current), previousUsers = sum(demoVisitors(days, days));
-      const zero = rows => rows.map(([label, value]) => [label, gaZeroTraffic ? 0 : value]);
-      const pages = [['Accueil', '/', 0.27], ['Catalogue', '/?screen=catalogue', 0.21], ['Importation', '/?screen=livraison', 0.09]];
-      const carShares = [0.08, 0.06, 0.05, 0.04, 0.03];
-      cars.slice(0, carShares.length).forEach((car, index) => pages.push([car.name, `/?screen=vehicule&id=${car.id}`, carShares[index]]));
-      return {
-        totals: { users, sessions: users * 1.34, pageViews: users * 4.1, duration: gaZeroTraffic ? 0 : 161 },
-        previous: { users: previousUsers, sessions: previousUsers * 1.31, pageViews: previousUsers * 3.9, duration: gaZeroTraffic ? 0 : 152 },
-        daily: current,
-        pages: pages.sort((first, second) => second[2] - first[2]).map(([title, path, share]) => ({ title, path, views: users * 4.1 * share })),
-        sources: zero([['Recherche Google', 38], ['Accès direct', 22], ['Instagram', 17], ['Facebook', 11], ['WhatsApp', 8], ['Autres sites', 4]]),
-        devices: zero([['Mobile', 71], ['Ordinateur', 25], ['Tablette', 4]]),
-        countries: zero([['Tunisie', 58], ['France', 21], ['Émirats arabes unis', 14], ['Autres pays', 7]])
-      };
-    }
-    function setAnalyticsNote(kind, text) {
-      const pill = { live: ['live', 'Google Analytics'], demo: ['demo', 'Données démo'], error: ['error', 'Erreur'] }[kind];
-      $('ga-note').innerHTML = `<span class="pill ${pill[0]}">${pill[1]}</span><span>${esc(text)}</span>`;
-    }
     function drawAnalytics(report) {
       const { totals, previous } = report;
       const current = report.daily.map(day => ({ date: day.date instanceof Date ? day.date : new Date(`${day.date}T00:00:00`), value: day.value }));
@@ -3135,25 +3156,26 @@ window.SITE_ANALYTICS = {"measurementId":"G-R735WZFMXR"};
     }
     let analyticsRequest = 0;
     async function renderAnalytics() {
-      const days = Number($('ga-period').value);
       const request = ++analyticsRequest;
-      let report = null, failure = '';
+      $('ga-report').classList.add('hidden');
+      $('ga-note').textContent = 'Chargement…';
       try {
-        report = await api(`/api/admin/analytics/report?days=${days}`);
-        if (!report.configured) { failure = report.error || ''; report = null; }
-      } catch (error) { failure = error.message; }
-      if (request !== analyticsRequest) return;
-      if (report) {
+        const report = await api('/api/admin/analytics/report?days=30');
+        if (request !== analyticsRequest) return;
+        if (!report.configured || !(report.totals.users || report.totals.sessions || report.totals.pageViews)) {
+          $('ga-note').textContent = 'Impossible d’accéder aux données Google Analytics.';
+          return;
+        }
         const updated = new Date(report.updatedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        setAnalyticsNote('live', `Données réelles de la propriété ${report.propertyId}, mises à jour à ${updated} (actualisation toutes les 5 minutes).`);
+        $('ga-note').textContent = `Données réelles de la propriété ${report.propertyId}, mises à jour à ${updated} (actualisation toutes les 5 minutes).`;
         drawAnalytics(report);
-      } else {
-        if (failure) setAnalyticsNote('error', `${failure} Statistiques fictives affichées en attendant.`);
-        else setAnalyticsNote('demo', 'Statistiques fictives pour illustrer la page. Les vraies données de Google Analytics seront affichées ici une fois la connexion configurée.');
-        drawAnalytics(demoReport(days));
+        $('ga-report').classList.remove('hidden');
+      } catch (error) {
+        if (request !== analyticsRequest) return;
+        console.error('Google Analytics report unavailable:', error);
+        $('ga-note').textContent = 'Impossible d’accéder aux données Google Analytics.';
       }
     }
-    $('ga-period').addEventListener('change', renderAnalytics);
     $('analytics-form').addEventListener('submit', async event => {
       event.preventDefault();
       $('save-analytics').disabled = true;
