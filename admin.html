@@ -376,12 +376,12 @@
       <h2>Réseaux sociaux</h2>
       <p class="form-intro">Gérez vos profils, les publications affichées sur le site et vos annonces de live depuis un seul endroit.</p>
       <section class="form-block" aria-label="Connexion Meta">
-        <h3>Facebook et Instagram connectés</h3>
-        <p class="help">Connectez une Page Facebook et son compte Instagram professionnel associé. Les publications publiques sont synchronisées automatiquement sur le site servi par le back-office (environ toutes les 15 minutes). Les comptes personnels ne sont pas pris en charge par l’API Meta.</p>
+        <h3>Page Facebook connectée</h3>
+        <p class="help">Connectez une Page Facebook. Ses publications publiques sont synchronisées automatiquement sur le site servi par le back-office (environ toutes les 15 minutes). Aucun compte Instagram n’est requis.</p>
         <p id="meta-status" role="status" aria-live="polite"></p>
         <div id="meta-page-choice" class="hidden"><label for="meta-page">Choisir la Page Facebook</label><select id="meta-page"></select><button type="button" id="meta-select-page">Utiliser cette Page</button></div>
         <div class="actions">
-          <button type="button" id="meta-connect">Connecter Facebook et Instagram</button>
+          <button type="button" id="meta-connect">Connecter Facebook</button>
           <button type="button" class="light hidden" id="meta-refresh">Actualiser les publications</button>
           <button type="button" class="danger hidden" id="meta-disconnect">Déconnecter Meta</button>
         </div>
@@ -739,10 +739,10 @@
       return [...counts].sort((first, second) => second[1] - first[1] || String(first[0]).localeCompare(String(second[0]), 'fr'));
     }
     function barsHtml(entries, labels = {}, brandButtons = false) {
-      if (!entries.length) return '<li class="dash-hint">Aucun véhicule au catalogue.</li>';
+      if (!entries.length) return '<li><span>Aucune donnée pour cette période</span></li>';
       const max = Math.max(...entries.map(([, count]) => count));
       return entries.map(([value, count]) => {
-        const inner = `<span class="dash-bar-label">${esc(labels[value] || value)}</span><b>${count}</b><span class="dash-track"><span style="width:${Math.round(count / max * 100)}%"></span></span>`;
+        const inner = `<span class="dash-bar-label">${esc(labels[value] || value)}</span><b>${count}</b><span class="dash-track" aria-hidden="true"><span style="width:${Math.round(count / max * 100)}%"></span></span>`;
         return brandButtons
           ? `<li><button type="button" class="dash-bar ${carBrandFilter === value ? 'active' : ''}" data-brand-view="${esc(value)}">${inner}</button></li>`
           : `<li><div class="dash-bar">${inner}</div></li>`;
@@ -1323,7 +1323,7 @@
       $('meta-status').textContent = !status.configured
         ? 'Connexion indisponible : configurez META_APP_ID et META_APP_SECRET sur le serveur.'
         : status.connected
-          ? `${status.pageName} connecté${status.instagram ? ' avec Instagram' : ' (aucun compte Instagram professionnel lié)'}. ${status.count} publication(s) synchronisée(s)${status.updatedAt ? ` le ${new Date(status.updatedAt).toLocaleString()}` : ''}.${status.error ? ` Erreur : ${status.error}` : ''}`
+          ? `${status.pageName} connecté. ${status.count} publication(s) Facebook synchronisée(s)${status.updatedAt ? ` le ${new Date(status.updatedAt).toLocaleString()}` : ''}.${status.error ? ` Erreur : ${status.error}` : ''}`
           : status.pending ? 'Connexion autorisée. Choisissez la Page Facebook à afficher.' : 'Aucun compte Meta connecté.';
       if (status.pending) {
         const available = await api('/api/admin/meta/pages');
