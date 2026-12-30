@@ -461,7 +461,7 @@ app.get('/api/admin/meta/status', requireAdmin, async (req, res) => {
   const feed = await readJson('meta-feed.json');
   res.json({
     configured: metaConfigured(), connected: Boolean(account.pageId),
-    pageName: account.pageName || '', instagram: Boolean(account.instagramId),
+    pageName: account.pageName || '',
     pending: Boolean(account.userToken && !account.pageId),
     updatedAt: feed.updatedAt || null, count: feed.posts?.length || 0, error: metaSyncError
   });
@@ -476,7 +476,7 @@ app.get('/api/admin/meta/connect', requireAdmin, (req, res) => {
   const url = new URL('https://www.facebook.com/v27.0/dialog/oauth');
   for (const [key, value] of Object.entries({
     client_id: process.env.META_APP_ID, redirect_uri: META_REDIRECT, state,
-    scope: 'pages_show_list,pages_read_engagement,instagram_basic', response_type: 'code'
+    scope: 'pages_show_list,pages_read_engagement', response_type: 'code'
   })) url.searchParams.set(key, value);
   res.json({ url: url.href });
 });
@@ -524,11 +524,10 @@ async function selectMetaPage(pageId) {
   const available = await meta.pages(auth.userToken);
   const page = available.find(item => item.id === pageId);
   if (!page || !page.access_token) throw httpError(400, 'Page Facebook non autorisée.');
-  const linked = await meta.graph(encodeURIComponent(page.id), page.access_token, { fields: 'instagram_business_account' });
   if (metaSync) await metaSync;
   await writeJson('meta-auth.json', {
     userToken: auth.userToken, pageId: page.id, pageName: page.name,
-    pageToken: page.access_token, instagramId: linked.instagram_business_account?.id || ''
+    pageToken: page.access_token
   });
   await writeJson('meta-feed.json', { posts: [], connected: true });
   metaSyncAttempt = 0;
