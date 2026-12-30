@@ -259,7 +259,7 @@ test('Node /allani is authenticated and editable; the static snapshot uses an is
     ...options, headers: { ...options.headers, Cookie: cookie }
   });
   assert.deepEqual(await (await request('/api/admin/meta/status')).json(), {
-    configured: false, connected: false, pageName: '', instagram: false,
+    configured: false, connected: false, pageName: '',
     pending: false, updatedAt: null, count: 0, error: ''
   });
   assert.equal((await request('/api/admin/meta/connect')).status, 503);
