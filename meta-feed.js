@@ -39,14 +39,10 @@ async function collect(path, token, fields, request = fetch) {
 async function fetchFeed(account, request = fetch) {
   const facebook = await collect(`${encodeURIComponent(account.pageId)}/published_posts`, account.pageToken,
     'id,permalink_url,created_time', request);
-  const instagram = account.instagramId
-    ? await collect(`${encodeURIComponent(account.instagramId)}/media`, account.pageToken,
-      'id,permalink,timestamp', request)
-    : [];
-  const posts = [...facebook.map(item => ({ url: item.permalink_url, date: item.created_time })),
-    ...instagram.map(item => ({ url: item.permalink, date: item.timestamp }))]
+  const posts = facebook
+    .map(item => ({ url: item.permalink_url, date: item.created_time }))
     .map(item => ({ ...item, parsed: parseSocialUrl(item.url) }))
-    .filter(item => item.parsed && item.parsed.platform !== 'tiktok')
+    .filter(item => item.parsed && item.parsed.platform === 'facebook')
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     .map(item => ({ ...item.parsed, date: item.date }));
   return { posts, updatedAt: new Date().toISOString() };
