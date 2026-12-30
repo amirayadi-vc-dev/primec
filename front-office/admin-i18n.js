@@ -1,9 +1,9 @@
-  Object.assign(DICT, {
-    'Facebook et Instagram connectés': ['Connected Facebook and Instagram', 'فيسبوك وإنستغرام المتصلان'],
-    'Connectez une Page Facebook et son compte Instagram professionnel associé. Les publications publiques sont synchronisées automatiquement sur le site servi par le back-office (environ toutes les 15 minutes). Les comptes personnels ne sont pas pris en charge par l’API Meta.': ['Connect a Facebook Page and its linked professional Instagram account. Public posts sync automatically on the website served by the back-office (about every 15 minutes). Personal accounts are not supported by the Meta API.', 'اربط صفحة فيسبوك وحساب إنستغرام المهني المرتبط بها. تُزامَن المنشورات العامة تلقائيًا على الموقع الذي يقدمه الخادم (كل 15 دقيقة تقريبًا). لا تدعم واجهة Meta الحسابات الشخصية.'],
+Object.assign(DICT, {
+    'Facebook et Instagram connectés': ['Facebook Page connected', 'صفحة فيسبوك متصلة'],
+    'Connectez une Page Facebook et son compte Instagram professionnel associé. Les publications publiques sont synchronisées automatiquement sur le site servi par le back-office (environ toutes les 15 minutes). Les comptes personnels ne sont pas pris en charge par l’API Meta.': ['Connect a Facebook Page. Public posts sync automatically on the website served by the back-office (about every 15 minutes). No Instagram account is required.', 'اربط صفحة فيسبوك. تُزامَن المنشورات العامة تلقائيًا على الموقع الذي يقدمه الخادم (كل 15 دقيقة تقريبًا). لا يلزم حساب إنستغرام.'],
     'Choisir la Page Facebook': ['Choose the Facebook Page', 'اختر صفحة فيسبوك'],
     'Utiliser cette Page': ['Use this Page', 'استخدم هذه الصفحة'],
-    'Connecter Facebook et Instagram': ['Connect Facebook and Instagram', 'اربط فيسبوك وإنستغرام'],
+    'Connecter Facebook et Instagram': ['Connect Facebook', 'ربط فيسبوك'],
     'Actualiser les publications': ['Refresh posts', 'تحديث المنشورات'],
     'Déconnecter Meta': ['Disconnect Meta', 'فصل Meta'],
     'Liens ajoutés manuellement (24 maximum). Les publications des comptes connectés s’affichent automatiquement en plus, sans cette limite. Utilisez les flèches pour choisir l’ordre des liens manuels.': ['Manually added links (up to 24). Posts from connected accounts appear automatically in addition, without this limit. Use the arrows to order manual links.', 'روابط مضافة يدويًا (بحد أقصى 24). تظهر منشورات الحسابات المرتبطة تلقائيًا بالإضافة إليها دون هذا الحد. استخدم الأسهم لترتيب الروابط اليدوية.'],
